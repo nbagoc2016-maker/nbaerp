@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Pencil, Plus } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { can, requirePermission } from "@/server/auth";
 import { listMachineTypes } from "@/server/queries/production";
 import { formatQty } from "@/lib/format";
 
-export default async function MachineTypesPage() {
+async function MachineTypesPage() {
   const user = await requirePermission("production.view");
   const machines = await listMachineTypes();
   const canManage = can(user, "production.manage");
@@ -86,3 +87,5 @@ export default async function MachineTypesPage() {
     </>
   );
 }
+
+export default withActiveCompany(MachineTypesPage);

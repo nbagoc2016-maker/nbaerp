@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { EmployeeForm } from "@/components/hr/employee-form";
 import { requirePermission } from "@/server/auth";
 import { departmentsWithCounts } from "@/server/queries/hr";
 
-export default async function NewEmployeePage() {
+async function NewEmployeePage() {
   await requirePermission("hr.manage");
   const departments = await departmentsWithCounts();
   return (
@@ -13,3 +14,5 @@ export default async function NewEmployeePage() {
     </>
   );
 }
+
+export default withActiveCompany(NewEmployeePage);

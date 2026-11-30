@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ProductForm } from "@/components/inventory/product-form";
 import { can, requirePermission } from "@/server/auth";
 import { productFormOptions } from "@/server/queries/products";
 
-export default async function NewProductPage() {
+async function NewProductPage() {
   const user = await requirePermission("inventory.manage");
   const options = await productFormOptions();
   return (
@@ -13,3 +14,5 @@ export default async function NewProductPage() {
     </>
   );
 }
+
+export default withActiveCompany(NewProductPage);

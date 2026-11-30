@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { toDocLines } from "@/components/sales/doc-lines";
@@ -6,7 +7,7 @@ import { SalesDocForm } from "@/components/sales/sales-doc-form";
 import { can, requirePermission } from "@/server/auth";
 import { getInvoice, salesFormData } from "@/server/queries/sales";
 
-export default async function EditInvoicePage({ params }: { params: Promise<{ id: string }> }) {
+async function EditInvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("sales.create");
   const { id } = await params;
   const found = await getInvoice(id);
@@ -45,3 +46,5 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
     </>
   );
 }
+
+export default withActiveCompany(EditInvoicePage);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ArrowLeftRight } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { PeriodFilter } from "@/components/app/period-filter";
@@ -9,7 +10,7 @@ import { can, requirePermission } from "@/server/auth";
 import { listTransfers } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 
-export default async function TransfersPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+async function TransfersPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const user = await requirePermission("accounting.view");
   const period = readPeriod(await searchParams);
   const [rows, company] = await Promise.all([listTransfers(period), getCompany()]);
@@ -38,3 +39,5 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export default withActiveCompany(TransfersPage);

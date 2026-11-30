@@ -1,8 +1,9 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { WarehouseForm } from "@/components/inventory/warehouse-forms";
 import { requirePermission } from "@/server/auth";
 
-export default async function NewWarehousePage() {
+async function NewWarehousePage() {
   await requirePermission("inventory.warehouses");
   return (
     <>
@@ -13,3 +14,5 @@ export default async function NewWarehousePage() {
     </>
   );
 }
+
+export default withActiveCompany(NewWarehousePage);

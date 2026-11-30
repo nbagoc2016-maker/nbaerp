@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -6,7 +7,7 @@ import { COMPANY_COOKIE, DEFAULT_COMPANY_ID, isCompanyId } from "@/lib/companies
 import { requireUser } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
+async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const company = await getCompany();
   const cookieStore = await cookies();
@@ -24,3 +25,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     </SidebarProvider>
   );
 }
+
+export default withActiveCompany(AppLayout);

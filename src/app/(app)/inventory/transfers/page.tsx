@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ArrowLeftRight, FilePen, Plus, Send } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -8,7 +9,7 @@ import { formatNumber, startOfMonth } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { listTransfers } from "@/server/queries/inventory";
 
-export default async function TransfersPage() {
+async function TransfersPage() {
   const user = await requirePermission("inventory.view");
   const canCreate = can(user, "inventory.transfer");
   const rows = await listTransfers();
@@ -51,3 +52,5 @@ export default async function TransfersPage() {
     </>
   );
 }
+
+export default withActiveCompany(TransfersPage);

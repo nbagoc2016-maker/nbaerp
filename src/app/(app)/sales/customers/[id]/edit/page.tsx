@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { CustomerForm } from "@/components/sales/customer-form";
 import { today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
 import { getCustomer } from "@/server/queries/customers";
 
-export default async function EditCustomerPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditCustomerPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("parties.manage");
   const { id } = await params;
   const c = await getCustomer(id);
@@ -39,3 +40,5 @@ export default async function EditCustomerPage({ params }: { params: Promise<{ i
     </>
   );
 }
+
+export default withActiveCompany(EditCustomerPage);

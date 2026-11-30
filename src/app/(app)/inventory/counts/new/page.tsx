@@ -1,10 +1,11 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { NewCountForm } from "@/components/inventory/new-count-form";
 import { requirePermission } from "@/server/auth";
 import { activeWarehouses } from "@/server/queries/inventory";
 import { categoryTree } from "@/server/queries/products";
 
-export default async function NewCountPage({ searchParams }: { searchParams: Promise<{ warehouse?: string }> }) {
+async function NewCountPage({ searchParams }: { searchParams: Promise<{ warehouse?: string }> }) {
   await requirePermission("inventory.adjust");
   const sp = await searchParams;
   const [warehouses, categories] = await Promise.all([activeWarehouses(), categoryTree()]);
@@ -20,3 +21,5 @@ export default async function NewCountPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withActiveCompany(NewCountPage);

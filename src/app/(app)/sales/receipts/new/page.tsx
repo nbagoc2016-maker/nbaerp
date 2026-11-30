@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ReceiptForm } from "@/components/sales/receipt-form";
 import { today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
@@ -6,7 +7,7 @@ import { customerOptions } from "@/server/queries/options";
 import { allOpenInvoices, customerBalances, paymentAccounts } from "@/server/queries/sales";
 import { WALK_IN } from "@/server/services/sales-schemas";
 
-export default async function NewReceiptPage({ searchParams }: { searchParams: Promise<{ customer?: string; invoice?: string }> }) {
+async function NewReceiptPage({ searchParams }: { searchParams: Promise<{ customer?: string; invoice?: string }> }) {
   await requirePermission("sales.receipts");
   const sp = await searchParams;
   const [customers, invoices, accounts, balances] = await Promise.all([customerOptions(), allOpenInvoices(), paymentAccounts(), customerBalances()]);
@@ -33,3 +34,5 @@ export default async function NewReceiptPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewReceiptPage);

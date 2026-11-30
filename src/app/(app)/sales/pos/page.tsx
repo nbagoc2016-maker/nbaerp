@@ -1,11 +1,12 @@
 import { PosTerminal } from "@/components/sales/pos/pos-terminal";
+import { withActiveCompany } from "@/server/with-active-company";
 import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { customerOptions } from "@/server/queries/options";
 import { paymentAccounts } from "@/server/queries/sales";
 import { posCatalog } from "@/server/queries/sales-pos";
 
-export default async function PosPage() {
+async function PosPage() {
   const user = await requirePermission("sales.pos");
   const [catalog, customers, accounts, company] = await Promise.all([posCatalog(), customerOptions(), paymentAccounts(), getCompany()]);
   // A counter usually sells from a shop; fall back to the default warehouse
@@ -34,3 +35,5 @@ export default async function PosPage() {
     />
   );
 }
+
+export default withActiveCompany(PosPage);

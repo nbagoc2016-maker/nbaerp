@@ -1,8 +1,9 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { MachineTypeForm } from "@/components/production/machine-type-form";
 import { requirePermission } from "@/server/auth";
 
-export default async function NewMachineTypePage() {
+async function NewMachineTypePage() {
   await requirePermission("production.manage");
 
   return (
@@ -16,3 +17,5 @@ export default async function NewMachineTypePage() {
     </>
   );
 }
+
+export default withActiveCompany(NewMachineTypePage);

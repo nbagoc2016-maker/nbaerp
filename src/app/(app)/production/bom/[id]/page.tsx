@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { BomForm } from "@/components/production/bom-form";
 import { requirePermission } from "@/server/auth";
 import { productOptions } from "@/server/queries/options";
 import { getBom } from "@/server/queries/production";
 
-export default async function EditBomPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditBomPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("production.manage");
   const { id } = await params;
   const data = await getBom(id);
@@ -43,3 +44,5 @@ export default async function EditBomPage({ params }: { params: Promise<{ id: st
     </>
   );
 }
+
+export default withActiveCompany(EditBomPage);

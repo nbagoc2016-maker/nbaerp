@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Info } from "lucide-react";
 import { formatQty, today } from "@/lib/format";
@@ -9,7 +10,7 @@ import { can, requirePermission } from "@/server/auth";
 import { billPrefillFromOrder, billPrefillFromReceipt } from "@/server/queries/purchasing";
 import { billAccountOptions, purchaseFormLookups, unbilledReceiptOptions } from "@/server/queries/purchasing-forms";
 
-export default async function NewBillPage({ searchParams }: { searchParams: Promise<{ grn?: string; po?: string; supplier?: string }> }) {
+async function NewBillPage({ searchParams }: { searchParams: Promise<{ grn?: string; po?: string; supplier?: string }> }) {
   const user = await requirePermission("purchasing.create");
   const sp = await searchParams;
   const [lookups, accounts, receipts, fromGrn, fromPo] = await Promise.all([
@@ -122,3 +123,5 @@ export default async function NewBillPage({ searchParams }: { searchParams: Prom
     </>
   );
 }
+
+export default withActiveCompany(NewBillPage);

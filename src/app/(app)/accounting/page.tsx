@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 
-export default function AccountingIndex() {
+function AccountingIndex() {
   redirect("/accounting/statements");
 }
+
+export default withActiveCompany(AccountingIndex);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintButton } from "@/components/app/print-button";
@@ -12,7 +13,7 @@ import { getTransfer } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { voidBankTransfer } from "../../actions";
 
-export default async function TransferDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function TransferDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("accounting.view");
   const { id } = await params;
   const [t, company] = await Promise.all([getTransfer(id), getCompany()]);
@@ -73,3 +74,5 @@ export default async function TransferDetailPage({ params }: { params: Promise<{
     </>
   );
 }
+
+export default withActiveCompany(TransferDetailPage);

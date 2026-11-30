@@ -1,11 +1,12 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { TransferForm } from "@/components/accounting/transfer-form";
 import { today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
 import { moneyAccountOptions } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 
-export default async function NewTransferPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+async function NewTransferPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   await requirePermission("accounting.banking");
   const sp = await searchParams;
   const [accounts, company] = await Promise.all([moneyAccountOptions({ includePettyCash: true }), getCompany()]);
@@ -17,3 +18,5 @@ export default async function NewTransferPage({ searchParams }: { searchParams: 
     </>
   );
 }
+
+export default withActiveCompany(NewTransferPage);

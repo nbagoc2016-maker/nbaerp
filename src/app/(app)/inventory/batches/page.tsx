@@ -1,4 +1,5 @@
 import { Layers, Ruler, Scissors } from "lucide-react";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
 import { BatchesTable } from "@/components/inventory/batches-table";
@@ -7,7 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { activeWarehouses, listBatches } from "@/server/queries/inventory";
 
-export default async function BatchesPage({ searchParams }: { searchParams: Promise<{ product?: string; warehouse?: string; all?: string }> }) {
+async function BatchesPage({ searchParams }: { searchParams: Promise<{ product?: string; warehouse?: string; all?: string }> }) {
   const user = await requirePermission("inventory.view");
   const sp = await searchParams;
   const canCost = can(user, "inventory.cost");
@@ -40,3 +41,5 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
     </>
   );
 }
+
+export default withActiveCompany(BatchesPage);

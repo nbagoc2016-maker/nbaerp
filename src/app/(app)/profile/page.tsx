@@ -1,4 +1,5 @@
 import { Check, Minus, ShieldCheck } from "lucide-react";
+import { withActiveCompany } from "@/server/with-active-company";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { PERMISSION_GROUPS, hasPermission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import { profileInfo } from "@/server/queries/admin";
 
 export const metadata = { title: "My profile" };
 
-export default async function ProfilePage() {
+async function ProfilePage() {
   const me = await requireUser();
   const info = await profileInfo(me.id);
   const isAdmin = me.permissions.includes("*");
@@ -94,3 +95,5 @@ export default async function ProfilePage() {
     </div>
   );
 }
+
+export default withActiveCompany(ProfilePage);

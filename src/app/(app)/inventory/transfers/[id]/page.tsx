@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
@@ -12,7 +13,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { getTransfer } from "@/server/queries/inventory";
 
-export default async function TransferPage({ params }: { params: Promise<{ id: string }> }) {
+async function TransferPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("inventory.view");
   const { id } = await params;
   const [t, company] = await Promise.all([getTransfer(id), getCompany()]);
@@ -117,3 +118,5 @@ export default async function TransferPage({ params }: { params: Promise<{ id: s
     </>
   );
 }
+
+export default withActiveCompany(TransferPage);

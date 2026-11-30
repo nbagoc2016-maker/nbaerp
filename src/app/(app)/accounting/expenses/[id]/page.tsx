@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintButton } from "@/components/app/print-button";
@@ -12,7 +13,7 @@ import { getExpense } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { voidExpenseEntry } from "../actions";
 
-export default async function ExpenseDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function ExpenseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission(["accounting.expenses", "accounting.view"]);
   const { id } = await params;
   const [e, company] = await Promise.all([getExpense(id), getCompany()]);
@@ -94,3 +95,5 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
     </>
   );
 }
+
+export default withActiveCompany(ExpenseDetailPage);

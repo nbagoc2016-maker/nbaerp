@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { toDocLines } from "@/components/sales/doc-lines";
@@ -6,7 +7,7 @@ import { SalesDocForm } from "@/components/sales/sales-doc-form";
 import { requirePermission } from "@/server/auth";
 import { getOrder, salesFormData } from "@/server/queries/sales";
 
-export default async function EditOrderPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditOrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("sales.create");
   const { id } = await params;
   const found = await getOrder(id);
@@ -45,3 +46,5 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
     </>
   );
 }
+
+export default withActiveCompany(EditOrderPage);

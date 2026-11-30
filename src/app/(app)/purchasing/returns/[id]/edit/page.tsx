@@ -1,11 +1,12 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { ReturnForm } from "@/components/purchasing/return-form";
 import { can, requirePermission } from "@/server/auth";
 import { getReturn, returnPrefillFromBill } from "@/server/queries/purchasing";
 
-export default async function EditReturnPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditReturnPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("purchasing.create");
   const { id } = await params;
   const data = await getReturn(id);
@@ -35,3 +36,5 @@ export default async function EditReturnPage({ params }: { params: Promise<{ id:
     </>
   );
 }
+
+export default withActiveCompany(EditReturnPage);

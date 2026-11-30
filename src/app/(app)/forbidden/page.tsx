@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "No access" };
 
-export default function ForbiddenPage() {
+function ForbiddenPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center">
       <div className="flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
@@ -18,3 +19,5 @@ export default function ForbiddenPage() {
     </div>
   );
 }
+
+export default withActiveCompany(ForbiddenPage);

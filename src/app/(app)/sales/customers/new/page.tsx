@@ -1,8 +1,9 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { CustomerForm } from "@/components/sales/customer-form";
 import { requirePermission } from "@/server/auth";
 
-export default async function NewCustomerPage() {
+async function NewCustomerPage() {
   await requirePermission("parties.manage");
   return (
     <>
@@ -11,3 +12,5 @@ export default async function NewCustomerPage() {
     </>
   );
 }
+
+export default withActiveCompany(NewCustomerPage);

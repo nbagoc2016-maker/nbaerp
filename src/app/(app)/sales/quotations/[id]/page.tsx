@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintDocument } from "@/components/app/print-document";
@@ -11,7 +12,7 @@ import { getCompany } from "@/server/queries/company";
 import { effectiveQuotationStatus, getQuotation } from "@/server/queries/sales";
 import { displayLine } from "@/server/services/sales";
 
-export default async function QuotationPage({ params }: { params: Promise<{ id: string }> }) {
+async function QuotationPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("sales.view");
   const { id } = await params;
   const data = await getQuotation(id);
@@ -67,3 +68,5 @@ export default async function QuotationPage({ params }: { params: Promise<{ id: 
     </>
   );
 }
+
+export default withActiveCompany(QuotationPage);

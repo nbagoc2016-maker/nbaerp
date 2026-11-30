@@ -1,11 +1,12 @@
 import { asc } from "drizzle-orm";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { ProductImport } from "@/components/inventory/product-import";
 import { db } from "@/db";
 import { units, warehouses } from "@/db/schema";
 import { can, requirePermission } from "@/server/auth";
 
-export default async function ImportProductsPage() {
+async function ImportProductsPage() {
   const user = await requirePermission("inventory.manage");
   const [u, w] = await Promise.all([db.select().from(units).orderBy(asc(units.code)), db.select().from(warehouses).orderBy(asc(warehouses.code))]);
   return (
@@ -15,3 +16,5 @@ export default async function ImportProductsPage() {
     </>
   );
 }
+
+export default withActiveCompany(ImportProductsPage);

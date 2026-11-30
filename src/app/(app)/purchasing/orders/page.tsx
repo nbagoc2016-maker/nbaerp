@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AlertTriangle, ArrowRight, CalendarClock, ClipboardList, FileCheck2, HandCoins, PackageCheck, Plus, ShoppingCart, type LucideIcon } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ function FlowStep({ href, icon: Icon, title, detail, step }: { href: string; ico
   );
 }
 
-export default async function PurchaseOrdersPage() {
+async function PurchaseOrdersPage() {
   const user = await requirePermission("purchasing.view");
   const [rows, kpi] = await Promise.all([listPurchaseOrders(), purchasingKpis()]);
   const canCreate = can(user, "purchasing.create");
@@ -81,3 +82,5 @@ export default async function PurchaseOrdersPage() {
     </>
   );
 }
+
+export default withActiveCompany(PurchaseOrdersPage);

@@ -1,4 +1,5 @@
 import { readPeriod } from "@/lib/period";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { PeriodFilter } from "@/components/app/period-filter";
 import { ParamSelect } from "@/components/reports/filters";
@@ -12,7 +13,7 @@ export const metadata = { title: "Audit log" };
 
 type SP = { from?: string; to?: string; user?: string; entity?: string; action?: string };
 
-export default async function AuditPage({ searchParams }: { searchParams: Promise<SP> }) {
+async function AuditPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requirePermission("settings.audit");
   const sp = await searchParams;
   const period = readPeriod(sp);
@@ -36,3 +37,5 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     </div>
   );
 }
+
+export default withActiveCompany(AuditPage);

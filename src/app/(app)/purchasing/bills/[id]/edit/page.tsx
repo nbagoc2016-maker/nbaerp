@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { BillForm, type BillLineMeta } from "@/components/purchasing/bill-form";
@@ -7,7 +8,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getBill } from "@/server/queries/purchasing";
 import { billAccountOptions, purchaseFormLookups, unbilledReceiptOptions } from "@/server/queries/purchasing-forms";
 
-export default async function EditBillPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditBillPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("purchasing.create");
   const { id } = await params;
   const data = await getBill(id);
@@ -61,3 +62,5 @@ export default async function EditBillPage({ params }: { params: Promise<{ id: s
     </>
   );
 }
+
+export default withActiveCompany(EditBillPage);

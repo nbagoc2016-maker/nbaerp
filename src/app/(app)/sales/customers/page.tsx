@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AlertTriangle, HandCoins, UserPlus, Users, Wallet } from "lucide-react";
 import { Money } from "@/components/app/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { can, requirePermission } from "@/server/auth";
 import { customerKpis, listCustomers } from "@/server/queries/customers";
 
-export default async function CustomersPage() {
+async function CustomersPage() {
   const user = await requirePermission("parties.view");
   const rows = await listCustomers();
   const k = customerKpis(rows);
@@ -44,3 +45,5 @@ export default async function CustomersPage() {
     </>
   );
 }
+
+export default withActiveCompany(CustomersPage);

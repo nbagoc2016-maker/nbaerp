@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Building2, CartonIcon, DoorOpen, MapPin, Phone, Plus, Star, Store, Truck, TruckIcon, User, Warehouse } from "lucide-react";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -13,7 +14,7 @@ import { listWarehouses } from "@/server/queries/inventory";
 
 const ICONS = { warehouse: Warehouse, shop: Store, transit: Truck, production_hall: Building2, gate_area: DoorOpen, dispatch_area: TruckIcon, distribution: CartonIcon } as const;
 
-export default async function WarehousesPage() {
+async function WarehousesPage() {
   const user = await requirePermission("inventory.view");
   const canCost = can(user, "inventory.cost");
   const canManage = can(user, "inventory.warehouses");
@@ -128,3 +129,5 @@ export default async function WarehousesPage() {
     </>
   );
 }
+
+export default withActiveCompany(WarehousesPage);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { can, requirePermission } from "@/server/auth";
 import { listBoms } from "@/server/queries/production";
 import { formatQty, formatMoney } from "@/lib/format";
 
-export default async function BomListPage() {
+async function BomListPage() {
   const user = await requirePermission("production.view");
   const boms = await listBoms();
   const canManage = can(user, "production.manage");
@@ -90,3 +91,5 @@ export default async function BomListPage() {
     </>
   );
 }
+
+export default withActiveCompany(BomListPage);

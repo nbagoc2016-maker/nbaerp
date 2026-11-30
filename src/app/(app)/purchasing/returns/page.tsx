@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { FileClock, Plus, Undo2 } from "lucide-react";
 import { formatMoney, startOfMonth, today } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { ReturnsTable } from "@/components/purchasing/tables";
 import { can, requirePermission } from "@/server/auth";
 import { listReturns } from "@/server/queries/purchasing";
 
-export default async function ReturnsPage() {
+async function ReturnsPage() {
   const user = await requirePermission("purchasing.view");
   const rows = await listReturns();
   const month = startOfMonth(today());
@@ -42,3 +43,5 @@ export default async function ReturnsPage() {
     </>
   );
 }
+
+export default withActiveCompany(ReturnsPage);

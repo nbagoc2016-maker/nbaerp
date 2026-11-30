@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AttendanceMonthGrid } from "@/components/hr/attendance-month-grid";
 import { AttendanceSheet } from "@/components/hr/attendance-sheet";
 import { SegmentLinks } from "@/components/hr/segment-links";
@@ -9,7 +10,7 @@ import { attendanceMonth, attendanceSheet, departmentsWithCounts } from "@/serve
 import { isSunday, workingDaysBetween, periodEnd, periodStart } from "@/server/services/hr-dates";
 
 
-export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; month?: string }> }) {
+async function AttendancePage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; month?: string }> }) {
   const user = await requirePermission(["hr.attendance", "hr.view"]);
   const sp = await searchParams;
   const view = sp.view === "month" ? "month" : "day";
@@ -67,3 +68,5 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(AttendancePage);

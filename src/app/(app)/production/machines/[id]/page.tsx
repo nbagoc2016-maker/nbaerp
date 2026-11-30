@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { MachineTypeForm } from "@/components/production/machine-type-form";
 import { requirePermission } from "@/server/auth";
 import { getMachineType } from "@/server/queries/production";
 
-export default async function EditMachineTypePage({ params }: { params: Promise<{ id: string }> }) {
+async function EditMachineTypePage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("production.manage");
   const { id } = await params;
   const m = await getMachineType(id);
@@ -30,3 +31,5 @@ export default async function EditMachineTypePage({ params }: { params: Promise<
     </>
   );
 }
+
+export default withActiveCompany(EditMachineTypePage);

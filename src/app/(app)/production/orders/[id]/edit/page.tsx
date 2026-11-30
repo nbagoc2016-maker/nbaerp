@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { WorkOrderForm } from "@/components/production/work-order-form";
 import { requirePermission } from "@/server/auth";
 import { productOptions, warehouseOptions } from "@/server/queries/options";
 import { getWorkOrder, listMachineTypes, listbomandlines } from "@/server/queries/production";
 
-export default async function EditWorkOrderPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditWorkOrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("production.manage");
   const { id } = await params;
   const data = await getWorkOrder(id);
@@ -54,3 +55,5 @@ export default async function EditWorkOrderPage({ params }: { params: Promise<{ 
     </>
   );
 }
+
+export default withActiveCompany(EditWorkOrderPage);

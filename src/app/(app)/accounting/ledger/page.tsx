@@ -1,4 +1,5 @@
 import { ScrollText } from "lucide-react";
+import { withActiveCompany } from "@/server/with-active-company";
 import { db } from "@/db";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -18,7 +19,7 @@ import { getCompany } from "@/server/queries/company";
 import { generalLedger } from "@/server/services/finance-reports";
 import { ACCOUNT_TYPE_LABELS, PARTY_TYPES, type PartyType } from "@/server/services/finance-shared";
 
-export default async function LedgerPage({
+async function LedgerPage({
   searchParams,
 }: {
   searchParams: Promise<{ account?: string; from?: string; to?: string; partyType?: string; partyId?: string }>;
@@ -79,3 +80,5 @@ export default async function LedgerPage({
     </>
   );
 }
+
+export default withActiveCompany(LedgerPage);

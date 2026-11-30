@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Coins, FileText, Plus, RefreshCw } from "lucide-react";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -17,7 +18,7 @@ import { can, requirePermission } from "@/server/auth";
 import { listFunds, listVouchers } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 
-export default async function PettyCashPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; fund?: string; type?: string; status?: string }> }) {
+async function PettyCashPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; fund?: string; type?: string; status?: string }> }) {
   const user = await requirePermission(["accounting.pettycash", "accounting.view"]);
   const sp = await searchParams;
   const period = readPeriod(sp);
@@ -161,3 +162,5 @@ export default async function PettyCashPage({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export default withActiveCompany(PettyCashPage);

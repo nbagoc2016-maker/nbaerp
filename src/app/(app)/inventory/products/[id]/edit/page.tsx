@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { ProductForm } from "@/components/inventory/product-form";
 import { can, requirePermission } from "@/server/auth";
 import { getProduct, productFormOptions } from "@/server/queries/products";
 
-export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("inventory.manage");
   const { id } = await params;
   const [p, options] = await Promise.all([getProduct(id), productFormOptions()]);
@@ -44,3 +45,5 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     </>
   );
 }
+
+export default withActiveCompany(EditProductPage);

@@ -1,4 +1,5 @@
 import { db } from "@/db";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { PeriodFilter } from "@/components/app/period-filter";
 import { PrintButton } from "@/components/app/print-button";
@@ -25,7 +26,7 @@ import { STATEMENT_TABS, previousPeriod } from "@/server/services/finance-shared
 
 type Tab = (typeof STATEMENT_TABS)[number]["value"];
 
-export default async function StatementsPage({
+async function StatementsPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string; asOf?: string; from?: string; to?: string; compare?: string }>;
@@ -113,3 +114,5 @@ export default async function StatementsPage({
     </>
   );
 }
+
+export default withActiveCompany(StatementsPage);

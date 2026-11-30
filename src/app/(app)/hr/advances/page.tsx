@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { CheckCircle2, HandCoins, Landmark, Plus } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -16,7 +17,7 @@ const FILTERS = [
   { key: "all", label: "All" },
 ] as const;
 
-export default async function AdvancesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+async function AdvancesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requirePermission("hr.payroll");
   const sp = await searchParams;
   const status = FILTERS.find((f) => f.key === sp.status)?.key ?? "open";
@@ -58,3 +59,5 @@ export default async function AdvancesPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withActiveCompany(AdvancesPage);

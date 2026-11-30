@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { FilePen, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -8,7 +9,7 @@ import { formatMoney, formatNumber, startOfMonth } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { listAdjustments } from "@/server/queries/inventory";
 
-export default async function AdjustmentsPage() {
+async function AdjustmentsPage() {
   const user = await requirePermission("inventory.view");
   const canCreate = can(user, "inventory.adjust");
   const canCost = can(user, "inventory.cost");
@@ -47,3 +48,5 @@ export default async function AdjustmentsPage() {
     </>
   );
 }
+
+export default withActiveCompany(AdjustmentsPage);

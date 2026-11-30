@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { AlertTriangle, CalendarClock, FileText, HandCoins, Pencil, ShoppingCart, Wallet } from "lucide-react";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -23,7 +24,7 @@ import { getSupplier, supplierOverview, supplierStatement } from "@/server/queri
 
 const TABS = ["overview", "statement", "orders", "bills", "payments"] as const;
 
-export default async function SupplierPage({
+async function SupplierPage({
   params,
   searchParams,
 }: {
@@ -196,3 +197,5 @@ export default async function SupplierPage({
     </>
   );
 }
+
+export default withActiveCompany(SupplierPage);

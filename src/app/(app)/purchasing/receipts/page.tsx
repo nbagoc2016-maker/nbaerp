@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { FileClock, PackageCheck, Plus, ShoppingCart } from "lucide-react";
 import { formatMoney, startOfMonth, today } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { ReceiptsTable } from "@/components/purchasing/tables";
 import { can, requirePermission } from "@/server/auth";
 import { listReceipts, purchasingKpis } from "@/server/queries/purchasing";
 
-export default async function ReceiptsPage() {
+async function ReceiptsPage() {
   const user = await requirePermission("purchasing.view");
   const [rows, kpi] = await Promise.all([listReceipts(), purchasingKpis()]);
   const month = startOfMonth(today());
@@ -42,3 +43,5 @@ export default async function ReceiptsPage() {
     </>
   );
 }
+
+export default withActiveCompany(ReceiptsPage);

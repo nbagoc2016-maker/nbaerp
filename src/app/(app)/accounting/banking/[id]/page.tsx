@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { ArrowLeftRight } from "lucide-react";
 import { db } from "@/db";
@@ -22,7 +23,7 @@ import { generalLedger } from "@/server/services/finance-reports";
 
 const KIND_LABEL = { bank: "Bank account", cash: "Cash", wallet: "Mobile wallet" } as const;
 
-export default async function CashBookPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; to?: string }> }) {
+async function CashBookPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; to?: string }> }) {
   const user = await requirePermission("accounting.view");
   const { id } = await params;
   const sp = await searchParams;
@@ -84,3 +85,5 @@ export default async function CashBookPage({ params, searchParams }: { params: P
     </>
   );
 }
+
+export default withActiveCompany(CashBookPage);

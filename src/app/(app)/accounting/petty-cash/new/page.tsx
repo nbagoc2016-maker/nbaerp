@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { VoucherForm } from "@/components/accounting/voucher-form";
@@ -9,7 +10,7 @@ import { listFunds, moneyAccountOptions } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { accountOptions } from "@/server/queries/options";
 
-export default async function NewVoucherPage({ searchParams }: { searchParams: Promise<{ fund?: string; type?: string; amount?: string }> }) {
+async function NewVoucherPage({ searchParams }: { searchParams: Promise<{ fund?: string; type?: string; amount?: string }> }) {
   await requirePermission("accounting.pettycash");
   const sp = await searchParams;
   const [funds, expenseAccounts, sources, company] = await Promise.all([listFunds(), accountOptions(["expense"]), moneyAccountOptions(), getCompany()]);
@@ -43,3 +44,5 @@ export default async function NewVoucherPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewVoucherPage);

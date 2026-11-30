@@ -1,7 +1,9 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { ZodError, type z } from "zod";
-import { db, type Tx } from "@/db";
+import { db, runWithCompany, type Tx } from "@/db";
+import { COMPANY_COOKIE, DEFAULT_COMPANY_ID, isCompanyId } from "@/lib/companies";
 import type { Permission } from "@/lib/permissions";
 import { authorize, type CurrentUser } from "./auth";
 import { AppError } from "./errors";
@@ -29,15 +31,19 @@ export function action<S extends z.ZodTypeAny, T>(
   handler: (input: z.infer<S>, ctx: ActionContext) => Promise<T>
 ) {
   return async (raw: z.input<S>): Promise<ActionResult<T>> => {
-    try {
-      const user = await authorize(opts.permission);
-      const input = opts.schema.parse(raw);
-      const data = await db.transaction((tx) => handler(input, { user, tx, actor: { id: user.id, name: user.name } }));
-      for (const p of opts.revalidate ?? []) revalidatePath(p, "layout");
-      return { ok: true, data };
-    } catch (err) {
-      return toActionError(err);
-    }
+    const rawCompany = (await cookies()).get(COMPANY_COOKIE)?.value;
+    const companyId = isCompanyId(rawCompany) ? rawCompany : DEFAULT_COMPANY_ID;
+    return runWithCompany(companyId, async () => {
+      try {
+        const user = await authorize(opts.permission);
+        const input = opts.schema.parse(raw);
+        const data = await db.transaction((tx) => handler(input, { user, tx, actor: { id: user.id, name: user.name } }));
+        for (const p of opts.revalidate ?? []) revalidatePath(p, "layout");
+        return { ok: true, data };
+      } catch (err) {
+        return toActionError(err);
+      }
+    });
   };
 }
 

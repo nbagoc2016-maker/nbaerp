@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { JournalForm } from "@/components/accounting/journal-form";
 import { today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
@@ -6,7 +7,7 @@ import { partyPickerOptions } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { accountOptions } from "@/server/queries/options";
 
-export default async function NewJournalPage() {
+async function NewJournalPage() {
   await requirePermission("accounting.journal");
   const [accounts, parties, company] = await Promise.all([accountOptions(), partyPickerOptions(), getCompany()]);
   return (
@@ -16,3 +17,5 @@ export default async function NewJournalPage() {
     </>
   );
 }
+
+export default withActiveCompany(NewJournalPage);

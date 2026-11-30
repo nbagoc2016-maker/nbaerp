@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AlertTriangle, Banknote, CalendarClock, Plus, Wallet } from "lucide-react";
 import { formatMoney, startOfMonth, today } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { PaymentsTable } from "@/components/purchasing/tables";
 import { can, requirePermission } from "@/server/auth";
 import { listPayments, purchasingKpis } from "@/server/queries/purchasing";
 
-export default async function PaymentsPage() {
+async function PaymentsPage() {
   const user = await requirePermission(["purchasing.payments", "purchasing.view"]);
   const [rows, kpi] = await Promise.all([listPayments(), purchasingKpis()]);
   const month = startOfMonth(today());
@@ -41,3 +42,5 @@ export default async function PaymentsPage() {
     </>
   );
 }
+
+export default withActiveCompany(PaymentsPage);

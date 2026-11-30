@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { LeaveForm } from "@/components/hr/leave-form";
@@ -8,7 +9,7 @@ import { requirePermission } from "@/server/auth";
 import { leaveBalanceTable, listLeaveTypes } from "@/server/queries/hr";
 import { employeeOptions } from "@/server/queries/options";
 
-export default async function NewLeavePage({ searchParams }: { searchParams: Promise<{ employeeId?: string }> }) {
+async function NewLeavePage({ searchParams }: { searchParams: Promise<{ employeeId?: string }> }) {
   await requirePermission(["hr.attendance", "hr.manage"]);
   const { employeeId } = await searchParams;
   const [employees, leaveTypes, balances] = await Promise.all([employeeOptions(), listLeaveTypes(), leaveBalanceTable(Number(today().slice(0, 4)))]);
@@ -34,3 +35,5 @@ export default async function NewLeavePage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withActiveCompany(NewLeavePage);

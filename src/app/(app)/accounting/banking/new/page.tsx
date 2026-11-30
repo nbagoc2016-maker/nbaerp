@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { BankAccountForm } from "@/components/accounting/bank-account-form";
 import { today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
 
-export default async function NewBankAccountPage() {
+async function NewBankAccountPage() {
   await requirePermission("accounting.banking");
   return (
     <>
@@ -12,3 +13,5 @@ export default async function NewBankAccountPage() {
     </>
   );
 }
+
+export default withActiveCompany(NewBankAccountPage);

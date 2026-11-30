@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { PeriodFilter } from "@/components/app/period-filter";
@@ -13,7 +14,7 @@ import { listJournals } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { SOURCE_LABELS } from "@/server/services/finance-shared";
 
-export default async function JournalsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; source?: string; status?: string }> }) {
+async function JournalsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; source?: string; status?: string }> }) {
   const user = await requirePermission("accounting.view");
   const sp = await searchParams;
   const period = readPeriod(sp);
@@ -79,3 +80,5 @@ export default async function JournalsPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withActiveCompany(JournalsPage);

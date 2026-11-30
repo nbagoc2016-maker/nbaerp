@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { PageHeader } from "@/components/app/page-header";
@@ -10,7 +11,7 @@ import { getCompany } from "@/server/queries/company";
 import { getCount } from "@/server/queries/inventory";
 
 /** Printable count sheet: system quantities with blank boxes for the counters. */
-export default async function CountSheetPrintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ blind?: string }> }) {
+async function CountSheetPrintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ blind?: string }> }) {
   await requirePermission("inventory.view");
   const { id } = await params;
   const sp = await searchParams;
@@ -107,3 +108,5 @@ export default async function CountSheetPrintPage({ params, searchParams }: { pa
     </>
   );
 }
+
+export default withActiveCompany(CountSheetPrintPage);

@@ -20,6 +20,7 @@ export const defaultDataDir = () => process.env.PGLITE_DIR ?? path.join(process.
  */
 export function createDb(dataDir?: string, pgSchema?: string): { db: DB; client: { close(): Promise<void> } } {
   const url = dataDir ? undefined : process.env.DATABASE_URL;
+  console.log({ url, dataDir, pgSchema });
   if (url) {
     const client = postgres(url, {
       prepare: false,

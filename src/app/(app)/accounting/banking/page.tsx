@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Coins, Landmark, Plus, Smartphone } from "lucide-react";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -14,7 +15,7 @@ import { listFunds, listRegisters, listTransfers } from "@/server/queries/accoun
 
 const ICONS = { bank: Landmark, cash: Banknote, wallet: Smartphone } as const;
 
-export default async function BankingPage() {
+async function BankingPage() {
   const user = await requirePermission("accounting.view");
   const canBank = can(user, "accounting.banking");
   const [registers, transfers, funds] = await Promise.all([listRegisters(), listTransfers(), listFunds()]);
@@ -110,3 +111,5 @@ export default async function BankingPage() {
     </>
   );
 }
+
+export default withActiveCompany(BankingPage);

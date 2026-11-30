@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { HrSetupSheet } from "@/components/hr/hr-setup-sheet";
@@ -18,7 +19,7 @@ const STATUSES = [
   { key: "all", label: "All" },
 ] as const;
 
-export default async function LeavePage({ searchParams }: { searchParams: Promise<{ status?: string; tab?: string; year?: string }> }) {
+async function LeavePage({ searchParams }: { searchParams: Promise<{ status?: string; tab?: string; year?: string }> }) {
   const user = await requirePermission(["hr.attendance", "hr.view"]);
   const sp = await searchParams;
   const tab = sp.tab === "balances" ? "balances" : "requests";
@@ -95,3 +96,5 @@ export default async function LeavePage({ searchParams }: { searchParams: Promis
     </>
   );
 }
+
+export default withActiveCompany(LeavePage);

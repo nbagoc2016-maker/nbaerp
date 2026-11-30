@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { today } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
 import { ReceiptForm } from "@/components/purchasing/receipt-form";
@@ -7,7 +8,7 @@ import { defaultWarehouseId } from "@/server/queries/options";
 import { receiptPrefillFromOrder } from "@/server/queries/purchasing";
 import { purchaseFormLookups, receivableOrderOptions } from "@/server/queries/purchasing-forms";
 
-export default async function NewReceiptPage({ searchParams }: { searchParams: Promise<{ po?: string }> }) {
+async function NewReceiptPage({ searchParams }: { searchParams: Promise<{ po?: string }> }) {
   const user = await requirePermission("purchasing.create");
   const sp = await searchParams;
   const [lookups, orders, warehouseId, prefill] = await Promise.all([
@@ -59,3 +60,5 @@ export default async function NewReceiptPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewReceiptPage);

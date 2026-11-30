@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintButton } from "@/components/app/print-button";
 import { PrintDocument } from "@/components/app/print-document";
@@ -11,7 +12,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { getReturn } from "@/server/queries/purchasing";
 
-export default async function ReturnPage({ params }: { params: Promise<{ id: string }> }) {
+async function ReturnPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("purchasing.view");
   const { id } = await params;
   const [data, company] = await Promise.all([getReturn(id), getCompany()]);
@@ -71,3 +72,5 @@ export default async function ReturnPage({ params }: { params: Promise<{ id: str
     </>
   );
 }
+
+export default withActiveCompany(ReturnPage);

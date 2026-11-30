@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintButton } from "@/components/app/print-button";
@@ -33,7 +34,7 @@ function Column({ title, rows, total, totalLabel }: { title: string; rows: { lab
   );
 }
 
-export default async function PayslipPage({ params }: { params: Promise<{ id: string }> }) {
+async function PayslipPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("hr.payroll");
   const { id } = await params;
   const [data, company] = await Promise.all([getPayslip(id), getCompany()]);
@@ -132,3 +133,5 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
     </>
   );
 }
+
+export default withActiveCompany(PayslipPage);

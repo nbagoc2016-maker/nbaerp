@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Boxes, Coins, PackageX, TriangleAlert } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -12,7 +13,7 @@ import { stockMatrix } from "@/server/queries/inventory";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export default async function StockPage({ searchParams }: { searchParams: Promise<{ warehouse?: string; view?: string; low?: string }> }) {
+async function StockPage({ searchParams }: { searchParams: Promise<{ warehouse?: string; view?: string; low?: string }> }) {
   const user = await requirePermission("inventory.view");
   const sp = await searchParams;
   const canCost = can(user, "inventory.cost");
@@ -118,3 +119,5 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     </>
   );
 }
+
+export default withActiveCompany(StockPage);

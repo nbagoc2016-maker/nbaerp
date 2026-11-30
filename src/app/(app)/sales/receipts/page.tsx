@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Banknote, HandCoins, Landmark, Plus } from "lucide-react";
 import { Money } from "@/components/app/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,7 +12,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { listReceipts } from "@/server/queries/sales";
 
-export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+async function ReceiptsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const user = await requirePermission(["sales.receipts", "sales.view"]);
   const period = readPeriod(await searchParams);
   const company = await getCompany();
@@ -53,3 +54,5 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
 function formatShare(part: number, whole: number) {
   return whole > 0 ? `${Math.round((part / whole) * 100)}%` : "0%";
 }
+
+export default withActiveCompany(ReceiptsPage);

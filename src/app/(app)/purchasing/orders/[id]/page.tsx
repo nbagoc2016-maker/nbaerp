@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { formatDate, formatQty } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -14,7 +15,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { getPurchaseOrder } from "@/server/queries/purchasing";
 
-export default async function PurchaseOrderPage({ params }: { params: Promise<{ id: string }> }) {
+async function PurchaseOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("purchasing.view");
   const { id } = await params;
   const [data, company] = await Promise.all([getPurchaseOrder(id), getCompany()]);
@@ -123,3 +124,5 @@ export default async function PurchaseOrderPage({ params }: { params: Promise<{ 
     </>
   );
 }
+
+export default withActiveCompany(PurchaseOrderPage);

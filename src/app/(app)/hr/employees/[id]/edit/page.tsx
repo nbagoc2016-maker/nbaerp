@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { EmployeeForm } from "@/components/hr/employee-form";
@@ -6,7 +7,7 @@ import { toEmployeeFormValues } from "@/components/hr/employee-values";
 import { requirePermission } from "@/server/auth";
 import { departmentsWithCounts, getEmployee } from "@/server/queries/hr";
 
-export default async function EditEmployeePage({ params }: { params: Promise<{ id: string }> }) {
+async function EditEmployeePage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("hr.manage");
   const { id } = await params;
   const [row, departments] = await Promise.all([getEmployee(id), departmentsWithCounts()]);
@@ -19,3 +20,5 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
     </>
   );
 }
+
+export default withActiveCompany(EditEmployeePage);

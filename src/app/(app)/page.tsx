@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Banknote, Boxes, CircleDollarSign, HandCoins, Landmark, Percent, Receipt, TrendingUp } from "lucide-react";
 import { QUICK_CREATE } from "@/config/quick-create";
 import { APP_TIME_ZONE, formatDate, formatMoney, formatNumber, today } from "@/lib/format";
@@ -20,7 +21,7 @@ function greeting() {
 
 const VS = "vs last month";
 
-export default async function DashboardPage() {
+async function DashboardPage() {
   const user = await requirePermission("dashboard.view");
   const access = {
     sales: can(user, "sales.view"),
@@ -194,3 +195,5 @@ export default async function DashboardPage() {
     </div>
   );
 }
+
+export default withActiveCompany(DashboardPage);

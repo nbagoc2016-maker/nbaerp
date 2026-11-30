@@ -1,11 +1,12 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PaymentForm } from "@/components/purchasing/payment-form";
 import { requirePermission } from "@/server/auth";
 import { cashBankOptions, supplierOptions } from "@/server/queries/options";
 import { openBills } from "@/server/queries/purchasing";
 import { supplierBalances } from "@/server/queries/suppliers";
 
-export default async function NewPaymentPage({ searchParams }: { searchParams: Promise<{ supplier?: string; bill?: string }> }) {
+async function NewPaymentPage({ searchParams }: { searchParams: Promise<{ supplier?: string; bill?: string }> }) {
   await requirePermission("purchasing.payments");
   const sp = await searchParams;
   const [suppliers, accounts, bills, balances] = await Promise.all([supplierOptions(), cashBankOptions(), openBills(), supplierBalances()]);
@@ -25,3 +26,5 @@ export default async function NewPaymentPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewPaymentPage);

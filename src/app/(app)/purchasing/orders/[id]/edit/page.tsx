@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { docLinesValue } from "@/components/purchasing/doc-lines";
@@ -7,7 +8,7 @@ import { can, requirePermission } from "@/server/auth";
 import { productOptions, supplierOptions, warehouseOptions } from "@/server/queries/options";
 import { getPurchaseOrder } from "@/server/queries/purchasing";
 
-export default async function EditPurchaseOrderPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditPurchaseOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("purchasing.create");
   const { id } = await params;
   const data = await getPurchaseOrder(id);
@@ -41,3 +42,5 @@ export default async function EditPurchaseOrderPage({ params }: { params: Promis
     </>
   );
 }
+
+export default withActiveCompany(EditPurchaseOrderPage);

@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { today } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
 import { SupplierForm } from "@/components/purchasing/supplier-form";
 import { requirePermission } from "@/server/auth";
 import { getSupplier, supplierOpeningDate } from "@/server/queries/suppliers";
 
-export default async function EditSupplierPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditSupplierPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("parties.manage");
   const { id } = await params;
   const s = await getSupplier(id);
@@ -40,3 +41,5 @@ export default async function EditSupplierPage({ params }: { params: Promise<{ i
     </>
   );
 }
+
+export default withActiveCompany(EditSupplierPage);

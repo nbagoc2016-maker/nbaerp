@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { CalendarClock, FileSpreadsheet, Play, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -8,7 +9,7 @@ import { formatMoney, round2, today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
 import { listPayrollRuns } from "@/server/queries/hr";
 
-export default async function PayrollPage() {
+async function PayrollPage() {
   await requirePermission("hr.payroll");
   const runs = await listPayrollRuns();
   const posted = runs.filter((r) => r.status === "posted");
@@ -46,3 +47,5 @@ export default async function PayrollPage() {
     </>
   );
 }
+
+export default withActiveCompany(PayrollPage);

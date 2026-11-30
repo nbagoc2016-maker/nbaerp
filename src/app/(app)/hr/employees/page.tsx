@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { CalendarCheck, HandCoins, UserPlus, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -9,7 +10,7 @@ import { formatMoney } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { departmentsWithCounts, employeeKpis, listEmployees, listLeaveTypes } from "@/server/queries/hr";
 
-export default async function EmployeesPage() {
+async function EmployeesPage() {
   const user = await requirePermission("hr.view");
   const [rows, kpis, departments, leaveTypes] = await Promise.all([listEmployees(), employeeKpis(), departmentsWithCounts(), listLeaveTypes()]);
   const canManage = can(user, "hr.manage");
@@ -63,3 +64,5 @@ export default async function EmployeesPage() {
     </>
   );
 }
+
+export default withActiveCompany(EmployeesPage);

@@ -1,11 +1,12 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { blankDocLines } from "@/components/sales/doc-lines";
 import { SalesDocForm } from "@/components/sales/sales-doc-form";
 import { addDays, today } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { salesFormData } from "@/server/queries/sales";
 
-export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
+async function NewInvoicePage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
   const user = await requirePermission("sales.create");
   const sp = await searchParams;
   const data = await salesFormData();
@@ -39,3 +40,5 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewInvoicePage);

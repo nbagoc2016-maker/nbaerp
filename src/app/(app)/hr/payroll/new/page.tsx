@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PayrollNewForm } from "@/components/hr/payroll-new-form";
 import { requirePermission } from "@/server/auth";
 import { listPayrollRuns, suggestedNextPeriod } from "@/server/queries/hr";
 
-export default async function NewPayrollPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function NewPayrollPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   await requirePermission("hr.payroll");
   const sp = await searchParams;
   const [runs, suggested] = await Promise.all([listPayrollRuns(), suggestedNextPeriod()]);
@@ -16,3 +17,5 @@ export default async function NewPayrollPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewPayrollPage);

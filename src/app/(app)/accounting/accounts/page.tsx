@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Plus } from "lucide-react";
 import { db } from "@/db";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,7 +12,7 @@ import { can, requirePermission } from "@/server/auth";
 import { chartOfAccounts } from "@/server/services/finance-reports";
 import { formatDate, today } from "@/lib/format";
 
-export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+async function AccountsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const user = await requirePermission("accounting.view");
   const sp = await searchParams;
   const canManage = can(user, "accounting.accounts");
@@ -61,3 +62,5 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withActiveCompany(AccountsPage);

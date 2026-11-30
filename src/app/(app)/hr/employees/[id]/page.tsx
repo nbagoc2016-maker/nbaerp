@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { CalendarCheck, HandCoins, Pencil, Plane, Wallet } from "lucide-react";
 import { Money } from "@/components/app/money";
@@ -43,7 +44,7 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export default async function EmployeePage({
+async function EmployeePage({
   params,
   searchParams,
 }: {
@@ -265,3 +266,5 @@ export default async function EmployeePage({
     </>
   );
 }
+
+export default withActiveCompany(EmployeePage);

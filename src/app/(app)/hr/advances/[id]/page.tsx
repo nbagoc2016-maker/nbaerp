@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
@@ -21,7 +22,7 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export default async function AdvancePage({ params }: { params: Promise<{ id: string }> }) {
+async function AdvancePage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("hr.payroll");
   const { id } = await params;
   const data = await getAdvance(id);
@@ -134,3 +135,5 @@ export default async function AdvancePage({ params }: { params: Promise<{ id: st
     </>
   );
 }
+
+export default withActiveCompany(AdvancePage);

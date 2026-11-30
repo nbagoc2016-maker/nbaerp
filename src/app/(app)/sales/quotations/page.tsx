@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { CheckCircle2, FileText, Plus, Send } from "lucide-react";
 import { Money } from "@/components/app/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,7 +12,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { listQuotations } from "@/server/queries/sales";
 
-export default async function QuotationsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+async function QuotationsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const user = await requirePermission("sales.view");
   const period = readPeriod(await searchParams);
   const company = await getCompany();
@@ -54,3 +55,5 @@ export default async function QuotationsPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(QuotationsPage);

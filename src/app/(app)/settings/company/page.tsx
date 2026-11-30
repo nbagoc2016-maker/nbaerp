@@ -1,4 +1,5 @@
 import { today } from "@/lib/format";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { CompanyForm } from "@/components/settings/company-form";
 import { LockDateCard, NumberingCard } from "@/components/settings/numbering";
@@ -8,7 +9,7 @@ import { getCompany } from "@/server/queries/company";
 
 export const metadata = { title: "Company settings" };
 
-export default async function CompanySettingsPage() {
+async function CompanySettingsPage() {
   await requirePermission("settings.company");
   const [c, series] = await Promise.all([getCompany(), listNumberSeries()]);
   const s = (v: string | null | undefined) => v ?? "";
@@ -47,3 +48,5 @@ export default async function CompanySettingsPage() {
     </div>
   );
 }
+
+export default withActiveCompany(CompanySettingsPage);

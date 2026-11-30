@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,7 +12,7 @@ import { getWorkOrder } from "@/server/queries/production";
 import { formatDate, formatQty, formatMoney } from "@/lib/format";
 import { WorkOrderActionsBar } from "@/components/production/work-order-actions";
 
-export default async function WorkOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function WorkOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("production.view");
   const { id } = await params;
   const data = await getWorkOrder(id);
@@ -197,3 +198,5 @@ export default async function WorkOrderDetailPage({ params }: { params: Promise<
     </>
   );
 }
+
+export default withActiveCompany(WorkOrderDetailPage);

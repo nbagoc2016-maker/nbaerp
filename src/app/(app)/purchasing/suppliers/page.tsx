@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AlertTriangle, CalendarClock, Plus, Wallet } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { SuppliersTable } from "@/components/purchasing/tables";
 import { can, requirePermission } from "@/server/auth";
 import { listSuppliers, supplierKpis } from "@/server/queries/suppliers";
 
-export default async function SuppliersPage() {
+async function SuppliersPage() {
   const user = await requirePermission("parties.view");
   const [rows, kpi] = await Promise.all([listSuppliers(), supplierKpis()]);
   const canManage = can(user, "parties.manage");
@@ -43,3 +44,5 @@ export default async function SuppliersPage() {
     </>
   );
 }
+
+export default withActiveCompany(SuppliersPage);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { Money } from "@/components/app/money";
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { can, requirePermission } from "@/server/auth";
 import { getAdjustment } from "@/server/queries/inventory";
 
-export default async function AdjustmentPage({ params }: { params: Promise<{ id: string }> }) {
+async function AdjustmentPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("inventory.view");
   const { id } = await params;
   const a = await getAdjustment(id);
@@ -143,3 +144,5 @@ export default async function AdjustmentPage({ params }: { params: Promise<{ id:
     </>
   );
 }
+
+export default withActiveCompany(AdjustmentPage);

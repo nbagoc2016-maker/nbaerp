@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ArrowUpRight, LineChart } from "lucide-react";
 import { hasPermission } from "@/lib/permissions";
 import { PageHeader } from "@/components/app/page-header";
@@ -28,7 +29,7 @@ function ReportCard({ href, title, description, icon: Icon }: { href: string; ti
   );
 }
 
-export default async function ReportsPage() {
+async function ReportsPage() {
   const user = await requirePermission("reports.view");
   const visible = REPORTS.filter((r) => canSeeReport(user.permissions, r));
   const showStatements = hasPermission(user.permissions, "accounting.view");
@@ -70,3 +71,5 @@ export default async function ReportsPage() {
     </>
   );
 }
+
+export default withActiveCompany(ReportsPage);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Plus, RefreshCw } from "lucide-react";
 import { db } from "@/db";
@@ -19,7 +20,7 @@ import { listFunds } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { generalLedger } from "@/server/services/finance-reports";
 
-export default async function FundStatementPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; to?: string }> }) {
+async function FundStatementPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; to?: string }> }) {
   const user = await requirePermission(["accounting.pettycash", "accounting.view"]);
   const { id } = await params;
   const period = readPeriod(await searchParams);
@@ -74,3 +75,5 @@ export default async function FundStatementPage({ params, searchParams }: { para
     </>
   );
 }
+
+export default withActiveCompany(FundStatementPage);

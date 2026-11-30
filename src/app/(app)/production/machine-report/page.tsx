@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { requirePermission } from "@/server/auth";
 import { listMachineTypes, machineProductionReport } from "@/server/queries/production";
 import { formatQty, formatMoney } from "@/lib/format";
 
-export default async function MachineProductionReportPage({
+async function MachineProductionReportPage({
   searchParams,
 }: {
   searchParams: Promise<{ from?: string; to?: string; machineTypeId?: string }>;
@@ -130,3 +131,5 @@ export default async function MachineProductionReportPage({
     </>
   );
 }
+
+export default withActiveCompany(MachineProductionReportPage);

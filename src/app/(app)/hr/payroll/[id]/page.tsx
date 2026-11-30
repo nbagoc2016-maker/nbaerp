@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Banknote, CircleDollarSign, Users, Wallet } from "lucide-react";
 import { Money } from "@/components/app/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,7 +17,7 @@ import { cashBankOptions } from "@/server/queries/options";
 
 const METHOD: Record<string, string> = { cash: "Cash", bank: "Bank", cheque: "Cheque", wallet: "Wallet" };
 
-export default async function PayrollRunPage({ params }: { params: Promise<{ id: string }> }) {
+async function PayrollRunPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("hr.payroll");
   const { id } = await params;
   const [detail, accounts] = await Promise.all([getPayrollRun(id), cashBankOptions()]);
@@ -115,3 +116,5 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
     </>
   );
 }
+
+export default withActiveCompany(PayrollRunPage);

@@ -1,10 +1,11 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AdjustmentForm } from "@/components/inventory/stock-doc-forms";
 import { today } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { docFormData } from "@/server/queries/inventory";
 
-export default async function NewAdjustmentPage({ searchParams }: { searchParams: Promise<{ product?: string; warehouse?: string }> }) {
+async function NewAdjustmentPage({ searchParams }: { searchParams: Promise<{ product?: string; warehouse?: string }> }) {
   const user = await requirePermission("inventory.adjust");
   const sp = await searchParams;
   const canCost = can(user, "inventory.cost");
@@ -28,3 +29,5 @@ export default async function NewAdjustmentPage({ searchParams }: { searchParams
     </>
   );
 }
+
+export default withActiveCompany(NewAdjustmentPage);

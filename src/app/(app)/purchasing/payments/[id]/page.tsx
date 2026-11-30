@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { formatDate, formatMoney, round2 } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Money } from "@/components/app/money";
@@ -14,7 +15,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { getPayment } from "@/server/queries/purchasing";
 
-export default async function PaymentPage({ params }: { params: Promise<{ id: string }> }) {
+async function PaymentPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission(["purchasing.payments", "purchasing.view"]);
   const { id } = await params;
   const [data, company] = await Promise.all([getPayment(id), getCompany()]);
@@ -122,3 +123,5 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
     </>
   );
 }
+
+export default withActiveCompany(PaymentPage);

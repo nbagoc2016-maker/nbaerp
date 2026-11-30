@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 
-export default function InventoryIndex() {
+function InventoryIndex() {
   redirect("/inventory/products");
 }
+
+export default withActiveCompany(InventoryIndex);

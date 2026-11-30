@@ -1,4 +1,5 @@
 import { ShieldCheck, UserCheck, Users } from "lucide-react";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,7 +10,7 @@ import { listRoles, listUsers } from "@/server/queries/admin";
 
 export const metadata = { title: "Users & roles" };
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+async function UsersPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const me = await requirePermission("settings.users");
   const { tab } = await searchParams;
   const [users, roles] = await Promise.all([listUsers(), listRoles()]);
@@ -39,3 +40,5 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     </div>
   );
 }
+
+export default withActiveCompany(UsersPage);

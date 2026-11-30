@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 
-export default function HrIndexPage() {
+function HrIndexPage() {
   redirect("/hr/employees");
 }
+
+export default withActiveCompany(HrIndexPage);

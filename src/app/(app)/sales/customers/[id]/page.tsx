@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { CalendarClock, HandCoins, Pencil, ReceiptText, TrendingUp, Wallet } from "lucide-react";
 import { Money } from "@/components/app/money";
@@ -21,7 +22,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { customerInvoices, customerReceiptsList, customerStatement, getCustomer } from "@/server/queries/customers";
 
-export default async function CustomerPage({
+async function CustomerPage({
   params,
   searchParams,
 }: {
@@ -268,3 +269,5 @@ export default async function CustomerPage({
     </>
   );
 }
+
+export default withActiveCompany(CustomerPage);

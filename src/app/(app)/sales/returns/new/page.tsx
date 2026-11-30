@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { InvoicePicker, ReturnForm } from "@/components/sales/return-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,7 +7,7 @@ import { formatDate, formatMoney, round2, today } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { getInvoice, paymentAccounts, returnableInvoices } from "@/server/queries/sales";
 
-export default async function NewReturnPage({ searchParams }: { searchParams: Promise<{ invoice?: string }> }) {
+async function NewReturnPage({ searchParams }: { searchParams: Promise<{ invoice?: string }> }) {
   const user = await requirePermission("sales.create");
   const sp = await searchParams;
 
@@ -72,3 +73,5 @@ export default async function NewReturnPage({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export default withActiveCompany(NewReturnPage);

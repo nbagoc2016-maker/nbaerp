@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Plus, Receipt, Tags, TrendingUp, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { PeriodFilter } from "@/components/app/period-filter";
@@ -16,7 +17,7 @@ import { expensesByCategory, listExpenses } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { pctChange } from "@/server/services/finance-shared";
 
-export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; status?: string; category?: string }> }) {
+async function ExpensesPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; status?: string; category?: string }> }) {
   const user = await requirePermission(["accounting.expenses", "accounting.view"]);
   const sp = await searchParams;
   const period = readPeriod(sp);
@@ -110,3 +111,5 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withActiveCompany(ExpensesPage);

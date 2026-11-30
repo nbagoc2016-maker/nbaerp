@@ -1,10 +1,11 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AdvanceForm } from "@/components/hr/advance-form";
 import { requirePermission } from "@/server/auth";
 import { listAdvances } from "@/server/queries/hr";
 import { cashBankOptions, employeeOptions } from "@/server/queries/options";
 
-export default async function NewAdvancePage({ searchParams }: { searchParams: Promise<{ employeeId?: string }> }) {
+async function NewAdvancePage({ searchParams }: { searchParams: Promise<{ employeeId?: string }> }) {
   await requirePermission("hr.payroll");
   const { employeeId } = await searchParams;
   const [employees, accounts, advances] = await Promise.all([employeeOptions(), cashBankOptions(), listAdvances()]);
@@ -17,3 +18,5 @@ export default async function NewAdvancePage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withActiveCompany(NewAdvancePage);

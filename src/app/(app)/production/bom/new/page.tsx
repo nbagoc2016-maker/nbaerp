@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { BomForm } from "@/components/production/bom-form";
 import { requirePermission } from "@/server/auth";
 import { productOptions } from "@/server/queries/options";
 
-export default async function NewBomPage() {
+async function NewBomPage() {
   await requirePermission("production.manage");
   const products = await productOptions({ mode: "purchase" });
 
@@ -18,3 +19,5 @@ export default async function NewBomPage() {
     </>
   );
 }
+
+export default withActiveCompany(NewBomPage);

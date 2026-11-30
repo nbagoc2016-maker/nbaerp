@@ -1,10 +1,11 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { TransferForm } from "@/components/inventory/stock-doc-forms";
 import { can, requirePermission } from "@/server/auth";
 import { docFormData, getTransfer } from "@/server/queries/inventory";
 
-export default async function EditTransferPage({ params }: { params: Promise<{ id: string }> }) {
+async function EditTransferPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("inventory.transfer");
   const { id } = await params;
   const [t, data] = await Promise.all([getTransfer(id), docFormData(can(user, "inventory.cost"))]);
@@ -27,3 +28,5 @@ export default async function EditTransferPage({ params }: { params: Promise<{ i
     </>
   );
 }
+
+export default withActiveCompany(EditTransferPage);

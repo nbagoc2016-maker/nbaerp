@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AlertTriangle, Clock, Percent, Plus, ReceiptText, TrendingUp } from "lucide-react";
 import { Money } from "@/components/app/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -12,7 +13,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { invoiceKpis, listInvoices } from "@/server/queries/sales";
 
-export default async function InvoicesPage({
+async function InvoicesPage({
   searchParams,
 }: {
   searchParams: Promise<{ from?: string; to?: string; status?: string; payment?: string; channel?: string }>;
@@ -103,3 +104,5 @@ export default async function InvoicesPage({
     </>
   );
 }
+
+export default withActiveCompany(InvoicesPage);

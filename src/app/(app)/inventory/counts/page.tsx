@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ClipboardCheck, ClipboardList, Plus, Scale } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -8,7 +9,7 @@ import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { listCounts } from "@/server/queries/inventory";
 
-export default async function CountsPage() {
+async function CountsPage() {
   const user = await requirePermission("inventory.view");
   const canCreate = can(user, "inventory.adjust");
   const canCost = can(user, "inventory.cost");
@@ -42,3 +43,5 @@ export default async function CountsPage() {
     </>
   );
 }
+
+export default withActiveCompany(CountsPage);

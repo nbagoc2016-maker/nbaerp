@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { ArrowLeftRight, Boxes, Coins, History, Pencil, ShoppingCart, SlidersHorizontal, TrendingUp } from "lucide-react";
 import { EmptyState } from "@/components/app/empty-state";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { can, requirePermission } from "@/server/auth";
 import { productDetail } from "@/server/queries/products";
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("inventory.view");
   const { id } = await params;
   const d = await productDetail(id);
@@ -320,3 +321,5 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     </>
   );
 }
+
+export default withActiveCompany(ProductPage);

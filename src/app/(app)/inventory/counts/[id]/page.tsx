@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { CountSheet } from "@/components/inventory/count-sheet";
@@ -7,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { can, requirePermission } from "@/server/auth";
 import { getCount } from "@/server/queries/inventory";
 
-export default async function CountPage({ params }: { params: Promise<{ id: string }> }) {
+async function CountPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("inventory.view");
   const { id } = await params;
   const c = await getCount(id);
@@ -37,3 +38,5 @@ export default async function CountPage({ params }: { params: Promise<{ id: stri
     </>
   );
 }
+
+export default withActiveCompany(CountPage);

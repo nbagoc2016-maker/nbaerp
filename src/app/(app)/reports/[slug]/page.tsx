@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { withActiveCompany } from "@/server/with-active-company";
 import {
   AlarmClock,
   Banknote,
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const m = (v: number) => formatMoney(v);
 
-export default async function ReportPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SP> }) {
+async function ReportPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SP> }) {
   const user = await requirePermission("reports.view");
   const { slug } = await params;
   const sp = await searchParams;
@@ -425,3 +426,5 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
   }
   notFound();
 }
+
+export default withActiveCompany(ReportPage);

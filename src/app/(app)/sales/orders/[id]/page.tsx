@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Money } from "@/components/app/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,7 +17,7 @@ import { defaultWarehouseId, warehouseOptions } from "@/server/queries/options";
 import { getOrder } from "@/server/queries/sales";
 import { displayLine } from "@/server/services/sales";
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("sales.view");
   const { id } = await params;
   const data = await getOrder(id);
@@ -135,3 +136,5 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     </>
   );
 }
+
+export default withActiveCompany(OrderPage);

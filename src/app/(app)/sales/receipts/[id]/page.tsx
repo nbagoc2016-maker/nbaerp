@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintDocument } from "@/components/app/print-document";
@@ -10,7 +11,7 @@ import { can, requirePermission } from "@/server/auth";
 import { getCompany } from "@/server/queries/company";
 import { getReceipt } from "@/server/queries/sales";
 
-export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
+async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission(["sales.receipts", "sales.view"]);
   const { id } = await params;
   const data = await getReceipt(id);
@@ -93,3 +94,5 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     </>
   );
 }
+
+export default withActiveCompany(ReceiptPage);

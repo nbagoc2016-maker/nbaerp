@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { Coins, Package, PackageX, Plus, TriangleAlert, Upload } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/app/stat-card";
@@ -12,7 +13,7 @@ import { db } from "@/db";
 import { brands as brandsTable } from "@/db/schema";
 import { asc } from "drizzle-orm";
 
-export default async function ProductsPage() {
+async function ProductsPage() {
   const user = await requirePermission("inventory.view");
   const canCost = can(user, "inventory.cost");
   const canManage = can(user, "inventory.manage");
@@ -86,3 +87,5 @@ export default async function ProductsPage() {
     </>
   );
 }
+
+export default withActiveCompany(ProductsPage);

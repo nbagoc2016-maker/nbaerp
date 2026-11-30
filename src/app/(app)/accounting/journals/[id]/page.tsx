@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { Info } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
@@ -15,7 +16,7 @@ import { getCompany } from "@/server/queries/company";
 import { SOURCE_LABELS, USER_VOIDABLE_SOURCES, sourceHref } from "@/server/services/finance-shared";
 import { voidJournalEntry } from "../actions";
 
-export default async function JournalDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function JournalDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("accounting.view");
   const { id } = await params;
   const [je, company] = await Promise.all([getJournal(id), getCompany()]);
@@ -144,3 +145,5 @@ export default async function JournalDetailPage({ params }: { params: Promise<{ 
     </>
   );
 }
+
+export default withActiveCompany(JournalDetailPage);

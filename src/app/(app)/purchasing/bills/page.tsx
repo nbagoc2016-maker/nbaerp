@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { AlertTriangle, CalendarClock, FileClock, Plus, Wallet } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { BillsTable } from "@/components/purchasing/tables";
 import { can, requirePermission } from "@/server/auth";
 import { listBills, purchasingKpis } from "@/server/queries/purchasing";
 
-export default async function BillsPage() {
+async function BillsPage() {
   const user = await requirePermission("purchasing.view");
   const [rows, kpi] = await Promise.all([listBills(), purchasingKpis()]);
   const canCreate = can(user, "purchasing.create");
@@ -39,3 +40,5 @@ export default async function BillsPage() {
     </>
   );
 }
+
+export default withActiveCompany(BillsPage);

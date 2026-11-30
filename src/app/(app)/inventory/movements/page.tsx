@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { PeriodFilter } from "@/components/app/period-filter";
 import { MovementsTable } from "@/components/inventory/movements-table";
 import { SOURCE_LABELS } from "@/components/inventory/source-links";
@@ -10,7 +11,7 @@ import { getCompany } from "@/server/queries/company";
 import { activeWarehouses, productPickList, stockLedger } from "@/server/queries/inventory";
 import type { StockSource } from "@/server/services/stock";
 
-export default async function MovementsPage({
+async function MovementsPage({
   searchParams,
 }: {
   searchParams: Promise<{ from?: string; to?: string; product?: string; warehouse?: string; source?: string }>;
@@ -73,3 +74,5 @@ export default async function MovementsPage({
     </>
   );
 }
+
+export default withActiveCompany(MovementsPage);

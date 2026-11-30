@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/app/page-header";
+import { withActiveCompany } from "@/server/with-active-company";
 import { ExpenseForm } from "@/components/accounting/expense-form";
 import { today } from "@/lib/format";
 import { requirePermission } from "@/server/auth";
@@ -6,7 +7,7 @@ import { moneyAccountOptions } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { accountOptions, supplierOptions } from "@/server/queries/options";
 
-export default async function NewExpensePage() {
+async function NewExpensePage() {
   await requirePermission("accounting.expenses");
   const [expenseAccounts, paidFrom, suppliers, company] = await Promise.all([
     accountOptions(["expense"]),
@@ -27,3 +28,5 @@ export default async function NewExpensePage() {
     </>
   );
 }
+
+export default withActiveCompany(NewExpensePage);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withActiveCompany } from "@/server/with-active-company";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
 import { PrintButton } from "@/components/app/print-button";
@@ -12,7 +13,7 @@ import { getVoucher } from "@/server/queries/accounting";
 import { getCompany } from "@/server/queries/company";
 import { voidPettyCashVoucher } from "../actions";
 
-export default async function VoucherDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function VoucherDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission(["accounting.pettycash", "accounting.view"]);
   const { id } = await params;
   const [v, company] = await Promise.all([getVoucher(id), getCompany()]);
@@ -81,3 +82,5 @@ export default async function VoucherDetailPage({ params }: { params: Promise<{ 
     </>
   );
 }
+
+export default withActiveCompany(VoucherDetailPage);
