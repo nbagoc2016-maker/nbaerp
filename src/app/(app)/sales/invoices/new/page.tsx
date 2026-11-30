@@ -23,14 +23,12 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
         customers={data.customers}
         warehouses={data.warehouses}
         credit={data.credit}
-        receivableAccounts={data.receivableAccounts}
         initial={{
           date,
           secondaryDate: addDays(date, customer?.paymentTermsDays ?? 0),
           customerId: customer?.value ?? null,
           customerName: "",
           customerPhone: customer?.phone ?? "",
-          receivableAccountId: data.receivableAccounts[0]?.value ?? null,
           warehouseId: data.defaultWarehouseId,
           salesperson: user.name,
           terms: "",

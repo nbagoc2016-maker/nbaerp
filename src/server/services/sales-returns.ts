@@ -155,7 +155,7 @@ export async function postReturn(db: DbOrTx, actor: Actor | null, id: string) {
     { account: ACC.OUTPUT_TAX, debit: ret.taxTotal },
     ret.settlement === "refund"
       ? { account: ret.refundAccountId!, credit: ret.total, memo: `Refund to ${ret.customerName}` }
-      : { account: inv.receivableAccountId ?? ACC.RECEIVABLE, credit: ret.total, ...party, memo: ret.customerName },
+      : { account: ACC.RECEIVABLE, credit: ret.total, ...party, memo: ret.customerName },
   ];
   if (cost > 0) jl.push({ account: ACC.INVENTORY, debit: cost }, { account: ACC.COGS, credit: cost });
 

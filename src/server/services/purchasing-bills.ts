@@ -15,10 +15,9 @@ import {
 } from "@/db/schema";
 import { addDays, round2, round3, today } from "@/lib/format";
 import { AppError } from "../errors";
-import { getAccountByCode, postJournal, voidJournal } from "./accounting";
+import { postJournal, voidJournal } from "./accounting";
 import { logAudit, type Actor } from "./audit";
 import { ACC } from "./chart-of-accounts";
-import { getPostableAccount } from "./finance-accounts";
 import { nextNumber } from "./numbering";
 import {
   assertNewBatchNo,
@@ -75,9 +74,6 @@ export async function unbilledForGroup(db: DbOrTx, line: GrnLine) {
 export async function saveSupplierBill(db: DbOrTx, actor: Actor | null, raw: SupplierBillInput) {
   const input = supplierBillSchema.parse(raw);
   const supplier = await getSupplierOrThrow(db, input.supplierId);
-  const primaryPayable = await getAccountByCode(db, ACC.PAYABLE);
-  const payableAccountId = input.payableAccountId ?? primaryPayable.id;
-  await getPostableAccount(db, payableAccountId, { types: ["liability"], subtypes: ["payable"], what: "payable account" });
   const productMap = await loadProducts(db, input.lines.map((l) => l.productId));
 
   let grn: typeof goodsReceipts.$inferSelect | null = null;
@@ -170,7 +166,6 @@ export async function saveSupplierBill(db: DbOrTx, actor: Actor | null, raw: Sup
     date: input.date,
     dueDate,
     supplierId: supplier.id,
-    payableAccountId,
     supplierInvoiceNo: input.supplierInvoiceNo,
     purchaseOrderId: po?.id ?? null,
     goodsReceiptId: grn?.id ?? null,
@@ -312,7 +307,7 @@ export async function postSupplierBill(db: DbOrTx, actor: Actor | null, input: {
       sourceNumber: bill.number,
       lines: [
         ...[...amounts].map(([account, v]) => (v >= 0 ? { account, debit: v } : { account, credit: -v })),
-        { account: bill.payableAccountId ?? ACC.PAYABLE, credit: bill.total, partyType: "supplier" as const, partyId: bill.supplierId },
+        { account: ACC.PAYABLE, credit: bill.total, partyType: "supplier" as const, partyId: bill.supplierId },
       ],
     });
     journalEntryId = je.id;

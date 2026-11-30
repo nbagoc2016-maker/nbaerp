@@ -1,7 +1,6 @@
 import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { createdAt, day, id, money, qty, updatedAt } from "./_helpers";
 import { users } from "./core";
-import { accounts } from "./accounting";
 import { customers, products, warehouses } from "./masters";
 
 // Columns shared by every sales document line
@@ -95,7 +94,6 @@ export const salesInvoices = pgTable(
     customerId: text("customer_id").references(() => customers.id), // null = walk-in
     customerName: text("customer_name").notNull(),
     customerPhone: text("customer_phone"),
-    receivableAccountId: text("receivable_account_id").references(() => accounts.id, { onDelete: "set null" }),
     warehouseId: text("warehouse_id")
       .notNull()
       .references(() => warehouses.id),

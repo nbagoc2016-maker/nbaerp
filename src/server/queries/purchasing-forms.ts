@@ -1,7 +1,4 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import * as s from "@/db/schema";
 import { formatDate } from "@/lib/format";
 import type { ComboOption } from "@/components/app/combobox";
 import { accountOptions, productOptions, supplierOptions, warehouseOptions } from "./options";
@@ -36,9 +33,4 @@ export async function returnableBillOptions(): Promise<ComboOption[]> {
 export async function billAccountOptions() {
   const rows = await accountOptions(["expense", "asset"]);
   return rows;
-}
-
-export async function payableAccountOptions(): Promise<ComboOption[]> {
-  const rows = await db.select({ id: s.accounts.id, code: s.accounts.code, name: s.accounts.name }).from(s.accounts).where(and(eq(s.accounts.subtype, "payable"), eq(s.accounts.isGroup, false), eq(s.accounts.isActive, true))).orderBy(asc(s.accounts.code));
-  return rows.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}`, hint: a.code }));
 }

@@ -5,7 +5,7 @@ import { BillForm, type BillLineMeta } from "@/components/purchasing/bill-form";
 import { docLinesValue } from "@/components/purchasing/doc-lines";
 import { can, requirePermission } from "@/server/auth";
 import { getBill } from "@/server/queries/purchasing";
-import { billAccountOptions, payableAccountOptions, purchaseFormLookups, unbilledReceiptOptions } from "@/server/queries/purchasing-forms";
+import { billAccountOptions, purchaseFormLookups, unbilledReceiptOptions } from "@/server/queries/purchasing-forms";
 
 export default async function EditBillPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("purchasing.create");
@@ -13,7 +13,7 @@ export default async function EditBillPage({ params }: { params: Promise<{ id: s
   const data = await getBill(id);
   if (!data) notFound();
   if (data.bill.status !== "draft") redirect(`/purchasing/bills/${id}`);
-  const [lookups, accounts, payableAccounts, receipts] = await Promise.all([purchaseFormLookups(), billAccountOptions(), payableAccountOptions(), unbilledReceiptOptions()]);
+  const [lookups, accounts, receipts] = await Promise.all([purchaseFormLookups(), billAccountOptions(), unbilledReceiptOptions()]);
   const { bill } = data;
 
   const meta: Record<string, BillLineMeta> = {};
@@ -37,7 +37,6 @@ export default async function EditBillPage({ params }: { params: Promise<{ id: s
         warehouses={lookups.warehouses}
         products={lookups.products}
         accounts={accounts}
-        payableAccounts={payableAccounts}
         receipts={receipts}
         canPost={can(user, "purchasing.post")}
         initial={{
@@ -45,7 +44,6 @@ export default async function EditBillPage({ params }: { params: Promise<{ id: s
           date: bill.date,
           dueDate: bill.dueDate ?? "",
           supplierId: bill.supplierId,
-          payableAccountId: bill.payableAccountId ?? payableAccounts[0]?.value ?? null,
           supplierInvoiceNo: bill.supplierInvoiceNo ?? "",
           purchaseOrderId: bill.purchaseOrderId,
           goodsReceiptId: bill.goodsReceiptId,

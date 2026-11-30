@@ -30,7 +30,6 @@ export interface SalesDocInitial {
   customerId: string | null;
   customerName: string;
   customerPhone: string;
-  receivableAccountId?: string | null;
   warehouseId: string | null;
   salesperson: string;
   terms: string;
@@ -57,7 +56,6 @@ export function SalesDocForm({
   customers,
   warehouses,
   credit,
-  receivableAccounts,
   canPost,
 }: {
   kind: SalesDocKind;
@@ -68,7 +66,6 @@ export function SalesDocForm({
   customers: CustomerOption[];
   warehouses: ComboOption[];
   credit: Record<string, { balance: number; creditLimit: number }>;
-  receivableAccounts?: ComboOption[];
   canPost: boolean;
 }) {
   const copy = COPY[kind];
@@ -141,7 +138,6 @@ export function SalesDocForm({
             customerId: v.customerId,
             customerName: v.customerId ? null : v.customerName,
             customerPhone: v.customerPhone,
-            receivableAccountId: v.receivableAccountId ?? null,
             warehouseId: v.warehouseId ?? "",
             salesOrderId: v.salesOrderId ?? null,
             salesperson: v.salesperson,
@@ -232,11 +228,6 @@ export function SalesDocForm({
           <Field label="Date" htmlFor="date" required error={fieldErrors.date}>
             <Input id="date" type="date" value={v.date} onChange={(e) => e.target.value && setDate(e.target.value)} />
           </Field>
-          {kind === "invoice" && (
-            <Field label="Receivable account" error={fieldErrors.receivableAccountId} required>
-              <Combobox options={receivableAccounts ?? []} value={v.receivableAccountId ?? null} onChange={(id) => set("receivableAccountId", id)} placeholder="Choose receivable account…" />
-            </Field>
-          )}
           <Field label={copy.secondary} htmlFor="secondaryDate">
             <Input
               id="secondaryDate"

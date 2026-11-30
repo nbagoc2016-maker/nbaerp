@@ -73,7 +73,6 @@ export const zInvoice = zDocLines.extend({
   customerId: zOptId,
   customerName: zOptText,
   customerPhone: zOptText,
-  receivableAccountId: zOptId,
   warehouseId: zId,
   salesOrderId: zOptId,
   salesperson: zOptText,
