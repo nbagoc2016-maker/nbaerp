@@ -94,13 +94,13 @@ export async function cashBankOptions(opts: { includePettyCash?: boolean } = {})
 }
 
 /** Postable accounts filtered by type (e.g. ["expense"] for expense pickers). */
-export async function accountOptions(types?: ("asset" | "liability" | "equity" | "income" | "expense")[]): Promise<ComboOption[]> {
+export async function accountOptions(types?: ("asset" | "liability" | "equity" | "income" | "expense")[]): Promise<(ComboOption & { subtype?: string | null })[]> {
   const rows = await db
     .select()
     .from(s.accounts)
     .where(and(eq(s.accounts.isGroup, false), eq(s.accounts.isActive, true), types?.length ? inArray(s.accounts.type, types) : undefined))
     .orderBy(asc(s.accounts.code));
-  return rows.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}`, hint: a.type, keywords: a.name }));
+  return rows.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}`, hint: a.type, keywords: a.name, subtype: a.subtype }));
 }
 
 export async function employeeOptions(): Promise<ComboOption[]> {

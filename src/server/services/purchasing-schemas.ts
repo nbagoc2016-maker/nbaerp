@@ -92,6 +92,7 @@ export const supplierBillSchema = z.object({
   date: zDay,
   dueDate: zDay.optional().nullable(),
   supplierId: zId,
+  payableAccountId: zOptId,
   supplierInvoiceNo: zOptText,
   purchaseOrderId: zOptId,
   goodsReceiptId: zOptId,

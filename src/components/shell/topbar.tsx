@@ -30,7 +30,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { CommandMenu } from "./command-menu";
+import { CompanySwitcher } from "./company-switcher";
 import { isActive } from "./app-sidebar";
+import type { CompanyId } from "@/lib/companies";
 
 function useCrumbs() {
   const pathname = usePathname();
@@ -46,7 +48,13 @@ function useCrumbs() {
   return null;
 }
 
-export function Topbar({ user }: { user: { name: string; email: string; roleName: string; permissions: string[] } }) {
+export function Topbar({
+  user,
+  activeCompanyId,
+}: {
+  user: { name: string; email: string; roleName: string; permissions: string[] };
+  activeCompanyId: CompanyId;
+}) {
   const crumbs = useCrumbs();
   const { resolvedTheme, setTheme } = useTheme();
   const creates = QUICK_CREATE.filter((q) => !q.permission || hasPermission(user.permissions, q.permission));
@@ -86,6 +94,7 @@ export function Topbar({ user }: { user: { name: string; email: string; roleName
       )}
       <div className="ml-auto flex items-center gap-2">
         <CommandMenu permissions={user.permissions} />
+        <CompanySwitcher activeCompanyId={activeCompanyId} />
         {creates.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

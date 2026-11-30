@@ -26,6 +26,7 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
         customers={data.customers}
         warehouses={data.warehouses}
         credit={data.credit}
+        receivableAccounts={data.receivableAccounts}
         initial={{
           id: inv.id,
           number: inv.number,
@@ -34,6 +35,7 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
           customerId: inv.customerId,
           customerName: inv.customerId ? "" : inv.customerName,
           customerPhone: inv.customerPhone ?? "",
+          receivableAccountId: inv.receivableAccountId ?? data.receivableAccounts[0]?.value ?? null,
           warehouseId: inv.warehouseId,
           salesperson: inv.salesperson ?? "",
           terms: "",

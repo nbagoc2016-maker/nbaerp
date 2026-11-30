@@ -66,11 +66,12 @@ export async function createReceipt(
   const merged = new Map<string, number>();
   for (const a of input.allocations) if (a.amount > 0) merged.set(a.invoiceId, round2((merged.get(a.invoiceId) ?? 0) + a.amount));
   const allocTotal = round2([...merged.values()].reduce((s, v) => s + v, 0));
+  let allocationInvoices: (typeof salesInvoices.$inferSelect)[] = [];
   if (allocTotal > amount + 0.005) throw new AppError(`Allocated ${formatMoney(allocTotal)} is more than the amount received ${formatMoney(amount)}`);
   if (merged.size) {
-    const invs = await db.select().from(salesInvoices).where(inArray(salesInvoices.id, [...merged.keys()]));
+    allocationInvoices = await db.select().from(salesInvoices).where(inArray(salesInvoices.id, [...merged.keys()]));
     for (const [invoiceId, amt] of merged) {
-      const inv = invs.find((i) => i.id === invoiceId);
+      const inv = allocationInvoices.find((i) => i.id === invoiceId);
       if (!inv) throw new AppError("Invoice not found");
       if (inv.status !== "posted") throw new AppError(`Invoice ${inv.number} is not posted`);
       if ((inv.customerId ?? null) !== (input.customerId ?? null)) throw new AppError(`Invoice ${inv.number} belongs to a different customer`);
@@ -110,13 +111,19 @@ export async function createReceipt(
     sourceNumber: number,
     lines: [
       { account: account.id, debit: amount, memo: input.reference ?? null },
-      {
-        account: ACC.RECEIVABLE,
-        credit: amount,
-        partyType: input.customerId ? "customer" : null,
-        partyId: input.customerId ?? null,
-        memo: customerName,
-      },
+      ...(() => {
+        const credits = new Map<string, number>();
+        const defaultAccount = allocationInvoices[0]?.receivableAccountId ?? ACC.RECEIVABLE;
+        for (const [invoiceId, allocated] of merged) {
+          const inv = allocationInvoices.find((i) => i.id === invoiceId)!;
+          const id = inv.receivableAccountId ?? ACC.RECEIVABLE;
+          credits.set(id, round2((credits.get(id) ?? 0) + allocated));
+        }
+        const remainder = round2(amount - allocTotal);
+        if (remainder > 0) credits.set(defaultAccount, round2((credits.get(defaultAccount) ?? 0) + remainder));
+        if (!credits.size) credits.set(defaultAccount, amount);
+        return [...credits].map(([id, credit]) => ({ account: id, credit, partyType: input.customerId ? ("customer" as const) : null, partyId: input.customerId ?? null, memo: customerName }));
+      })(),
     ],
   });
   await db.update(customerReceipts).set({ journalEntryId: entry.id }).where(eq(customerReceipts.id, receipt.id));

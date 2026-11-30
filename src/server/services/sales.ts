@@ -19,9 +19,10 @@ import { calcDocument, calcLine, type CalcTotals } from "@/lib/doc-calc";
 import { addDays, formatMoney, round2, round3, today } from "@/lib/format";
 import type { DocLinesInput } from "@/lib/schemas";
 import { AppError } from "../errors";
-import { assertNotLocked, partyBalance, postJournal, voidJournal, type JournalLineInput } from "./accounting";
+import { assertNotLocked, getAccountByCode, partyBalance, postJournal, voidJournal, type JournalLineInput } from "./accounting";
 import { logAudit, type Actor } from "./audit";
 import { ACC } from "./chart-of-accounts";
+import { getPostableAccount } from "./finance-accounts";
 import { nextNumber } from "./numbering";
 import { paymentStatusFor, type InvoiceInput } from "./sales-schemas";
 import { moveStock, reverseStockForSource } from "./stock";
@@ -229,6 +230,9 @@ export async function saveInvoice(db: DbOrTx, actor: Actor | null, input: Invoic
   await assertWarehouse(db, input.warehouseId);
   const { calc, rows } = await buildSaleLines(db, input, { ...opts, priceLevel: customer?.priceLevel });
   const dueDate = input.dueDate ?? (customer ? addDays(input.date, customer.paymentTermsDays) : input.date);
+  const primaryReceivable = await getAccountByCode(db, ACC.RECEIVABLE);
+  const receivableAccountId = input.receivableAccountId ?? primaryReceivable.id;
+  await getPostableAccount(db, receivableAccountId, { types: ["asset"], subtypes: ["receivable"], what: "receivable account" });
 
   const header = {
     date: input.date,
@@ -236,6 +240,7 @@ export async function saveInvoice(db: DbOrTx, actor: Actor | null, input: Invoic
     customerId: customer?.id ?? null,
     customerName: name,
     customerPhone: phone,
+    receivableAccountId,
     warehouseId: input.warehouseId,
     salesperson: input.salesperson ?? null,
     notes: input.notes ?? null,
@@ -340,7 +345,7 @@ export async function postInvoice(db: DbOrTx, actor: Actor | null, id: string, o
 
   const party = inv.customerId ? { partyType: "customer" as const, partyId: inv.customerId } : {};
   const jl: JournalLineInput[] = [
-    { account: ACC.RECEIVABLE, debit: calc.total, ...party, memo: inv.customerName },
+    { account: inv.receivableAccountId ?? ACC.RECEIVABLE, debit: calc.total, ...party, memo: inv.customerName },
     { account: ACC.SALES, credit: calc.netBeforeTax },
     { account: ACC.OUTPUT_TAX, credit: calc.taxTotal },
     { account: ACC.OTHER_INCOME, credit: calc.charges, memo: "Delivery charges" },

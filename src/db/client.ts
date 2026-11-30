@@ -18,10 +18,13 @@ export const defaultDataDir = () => process.env.PGLITE_DIR ?? path.join(process.
  *   prepare: false is configured to ensure compatibility with Supabase's transaction connection pooler.
  * - Otherwise: the embedded PGlite database in .data/pglite (local development, scripts, tests).
  */
-export function createDb(dataDir?: string): { db: DB; client: { close(): Promise<void> } } {
+export function createDb(dataDir?: string, pgSchema?: string): { db: DB; client: { close(): Promise<void> } } {
   const url = dataDir ? undefined : process.env.DATABASE_URL;
   if (url) {
-    const client = postgres(url, { prepare: false });
+    const client = postgres(url, {
+      prepare: false,
+      ...(pgSchema ? { connection: { search_path: `"${pgSchema}", public` } } : {}),
+    });
     const db = drizzlePostgres(client, { schema }) as unknown as DB;
     return { db, client: { close: () => client.end() } };
   }

@@ -58,3 +58,4 @@ next-env.d.ts
 .turbo
 .swc
 >>>>>>> 8ae5d8b11c17415ea2c1bcf766ea3e299c4c18bc
+public_data.sql

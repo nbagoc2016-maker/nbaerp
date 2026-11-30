@@ -24,7 +24,7 @@ export async function productPriceStock() {
 
 /** Everything the quotation / order / invoice form needs. */
 export async function salesFormData() {
-  const [products, ps, customers, warehouses, defaultWh, limits, balances] = await Promise.all([
+  const [products, ps, customers, warehouses, defaultWh, limits, balances, receivableAccounts] = await Promise.all([
     productOptions({ mode: "sale" }),
     productPriceStock(),
     customerOptions(),
@@ -32,10 +32,11 @@ export async function salesFormData() {
     defaultWarehouseId(),
     db.select({ id: s.customers.id, creditLimit: s.customers.creditLimit }).from(s.customers),
     customerBalances(),
+    db.select({ id: s.accounts.id, code: s.accounts.code, name: s.accounts.name }).from(s.accounts).where(and(eq(s.accounts.subtype, "receivable"), eq(s.accounts.isGroup, false), eq(s.accounts.isActive, true))).orderBy(asc(s.accounts.code)),
   ]);
   const credit: Record<string, { balance: number; creditLimit: number }> = {};
   for (const c of limits) credit[c.id] = { balance: balances[c.id] ?? 0, creditLimit: c.creditLimit };
-  return { products, priceMap: ps.priceMap, stockMap: ps.stockMap, customers, warehouses, defaultWarehouseId: defaultWh, credit };
+  return { products, priceMap: ps.priceMap, stockMap: ps.stockMap, customers, warehouses, defaultWarehouseId: defaultWh, credit, receivableAccounts: receivableAccounts.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}`, hint: a.code })) };
 }
 
 export interface PaymentAccountOption {

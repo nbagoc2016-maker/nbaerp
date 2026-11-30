@@ -40,7 +40,7 @@ export function JournalForm({
   defaultDate,
   lockDate,
 }: {
-  accounts: ComboOption[];
+  accounts: (ComboOption & { subtype?: string | null })[];
   parties: Record<PartyType, ComboOption[]>;
   defaultDate: string;
   lockDate: string | null;
@@ -52,12 +52,20 @@ export function JournalForm({
   const { run, pending, fieldErrors } = useAction();
 
   const update = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  const updateAccount = (line: Line, accountId: string | null) => {
+    const subtype = accounts.find((a) => a.value === accountId)?.subtype;
+    const partyType = subtype === "receivable" ? "customer" : subtype === "payable" ? "supplier" : line.partyType;
+    update(line.key, { accountId, partyType, partyId: partyType === line.partyType ? line.partyId : null });
+  };
   const totalDebit = round2(lines.reduce((s, l) => s + num(l.debit), 0));
   const totalCredit = round2(lines.reduce((s, l) => s + num(l.credit), 0));
   const difference = round2(totalDebit - totalCredit);
   const used = lines.filter((l) => num(l.debit) || num(l.credit));
   const missingAccount = used.some((l) => !l.accountId);
-  const missingParty = used.some((l) => l.partyType && !l.partyId);
+  const missingParty = used.some((l) => {
+    const subtype = accounts.find((a) => a.value === l.accountId)?.subtype;
+    return (l.partyType && !l.partyId) || ((subtype === "receivable" || subtype === "payable") && !l.partyId);
+  });
   const locked = !!lockDate && date <= lockDate;
   const canSave = !pending && used.length >= 2 && difference === 0 && totalDebit > 0 && !missingAccount && !missingParty && !!memo.trim() && !locked;
 
@@ -112,7 +120,7 @@ export function JournalForm({
       <Card className="gap-0 py-0">
         <CardHeader className="border-b py-4">
           <CardTitle>Lines</CardTitle>
-          <CardDescription>Tag receivable, payable and advance lines with a party so their statements stay right.</CardDescription>
+          <CardDescription>Receivable lines require a customer, and payable lines require a supplier. You can create additional accounts of either type in the chart of accounts.</CardDescription>
         </CardHeader>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-sm">
@@ -132,7 +140,7 @@ export function JournalForm({
                 <tr key={l.key} className="border-b align-top">
                   <td className="px-3 py-2.5 text-muted-foreground">{i + 1}</td>
                   <td className="min-w-64 px-2 py-1.5">
-                    <Combobox options={accounts} value={l.accountId} onChange={(v) => update(l.key, { accountId: v })} placeholder="Choose account" searchPlaceholder="Code or name…" />
+                    <Combobox options={accounts} value={l.accountId} onChange={(v) => updateAccount(l, v)} placeholder="Choose account" searchPlaceholder="Code or name…" />
                   </td>
                   <td className="px-2 py-1.5">
                     <Input
@@ -154,7 +162,7 @@ export function JournalForm({
                   </td>
                   <td className="px-2 py-1.5">
                     <div className="flex gap-1.5">
-                      <Select value={l.partyType ?? "none"} onValueChange={(v) => update(l.key, { partyType: v === "none" ? null : (v as PartyType), partyId: null })}>
+                      <Select value={l.partyType ?? "none"} onValueChange={(v) => update(l.key, { partyType: v === "none" ? null : (v as PartyType), partyId: null })} disabled={["receivable", "payable"].includes(accounts.find((a) => a.value === l.accountId)?.subtype ?? "")}>
                         <SelectTrigger className="w-28 shrink-0">
                           <SelectValue />
                         </SelectTrigger>

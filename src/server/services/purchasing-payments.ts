@@ -48,13 +48,14 @@ export async function recordSupplierPayment(db: DbOrTx, actor: Actor | null, raw
   const byBill = new Map<string, number>();
   for (const a of input.allocations) byBill.set(a.billId, round2((byBill.get(a.billId) ?? 0) + a.amount));
   const allocated = round2([...byBill.values()].reduce((s, v) => s + v, 0));
+  let billsForPayment: (typeof supplierBills.$inferSelect)[] = [];
   if (allocated > input.amount + MONEY_EPS) {
     throw new AppError(`Allocations (${allocated}) are more than the payment amount (${input.amount})`, { amount: "Less than allocated" });
   }
   if (byBill.size) {
-    const bills = await db.select().from(supplierBills).where(inArray(supplierBills.id, [...byBill.keys()]));
+    billsForPayment = await db.select().from(supplierBills).where(inArray(supplierBills.id, [...byBill.keys()]));
     for (const [billId, amount] of byBill) {
-      const b = bills.find((x) => x.id === billId);
+      const b = billsForPayment.find((x) => x.id === billId);
       if (!b) throw new AppError("A bill in the allocation no longer exists");
       if (b.supplierId !== supplier.id) throw new AppError(`Bill ${b.number} belongs to another supplier`);
       if (b.status !== "posted") throw new AppError(`Bill ${b.number} is ${b.status}`);
@@ -91,7 +92,19 @@ export async function recordSupplierPayment(db: DbOrTx, actor: Actor | null, raw
     sourceId: payment.id,
     sourceNumber: number,
     lines: [
-      { account: ACC.PAYABLE, debit: payment.amount, partyType: "supplier", partyId: supplier.id },
+      ...(() => {
+        const debits = new Map<string, number>();
+        const defaultAccount = billsForPayment[0]?.payableAccountId ?? ACC.PAYABLE;
+        for (const [billId, allocatedAmount] of byBill) {
+          const bill = billsForPayment.find((b) => b.id === billId)!;
+          const id = bill.payableAccountId ?? ACC.PAYABLE;
+          debits.set(id, round2((debits.get(id) ?? 0) + allocatedAmount));
+        }
+        const remainder = round2(payment.amount - allocated);
+        if (remainder > 0) debits.set(defaultAccount, round2((debits.get(defaultAccount) ?? 0) + remainder));
+        if (!debits.size) debits.set(defaultAccount, payment.amount);
+        return [...debits].map(([id, debit]) => ({ account: id, debit, partyType: "supplier" as const, partyId: supplier.id }));
+      })(),
       { account: acc.id, credit: payment.amount },
     ],
   });
@@ -298,7 +311,7 @@ export async function postPurchaseReturn(db: DbOrTx, actor: Actor | null, input:
       sourceId: ret.id,
       sourceNumber: ret.number,
       lines: [
-        { account: ACC.PAYABLE, debit: ret.total, partyType: "supplier", partyId: ret.supplierId },
+        { account: bill.payableAccountId ?? ACC.PAYABLE, debit: ret.total, partyType: "supplier", partyId: ret.supplierId },
         ...[...credits].map(([account, v]) => (v >= 0 ? { account, credit: v } : { account, debit: -v })),
       ],
     });

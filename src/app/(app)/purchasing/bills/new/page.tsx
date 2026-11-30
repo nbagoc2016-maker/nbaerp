@@ -7,14 +7,15 @@ import { BillForm, type BillFormValue, type BillLineMeta } from "@/components/pu
 import { docLinesValue } from "@/components/purchasing/doc-lines";
 import { can, requirePermission } from "@/server/auth";
 import { billPrefillFromOrder, billPrefillFromReceipt } from "@/server/queries/purchasing";
-import { billAccountOptions, purchaseFormLookups, unbilledReceiptOptions } from "@/server/queries/purchasing-forms";
+import { billAccountOptions, payableAccountOptions, purchaseFormLookups, unbilledReceiptOptions } from "@/server/queries/purchasing-forms";
 
 export default async function NewBillPage({ searchParams }: { searchParams: Promise<{ grn?: string; po?: string; supplier?: string }> }) {
   const user = await requirePermission("purchasing.create");
   const sp = await searchParams;
-  const [lookups, accounts, receipts, fromGrn, fromPo] = await Promise.all([
+  const [lookups, accounts, payableAccounts, receipts, fromGrn, fromPo] = await Promise.all([
     purchaseFormLookups(),
     billAccountOptions(),
+    payableAccountOptions(),
     unbilledReceiptOptions(),
     sp.grn ? billPrefillFromReceipt(sp.grn) : null,
     !sp.grn && sp.po ? billPrefillFromOrder(sp.po) : null,
@@ -37,6 +38,7 @@ export default async function NewBillPage({ searchParams }: { searchParams: Prom
       date: today(),
       dueDate: "",
       supplierId: grn.supplierId,
+      payableAccountId: payableAccounts[0]?.value ?? null,
       supplierInvoiceNo: "",
       purchaseOrderId: grn.purchaseOrderId,
       goodsReceiptId: grn.id,
@@ -56,6 +58,7 @@ export default async function NewBillPage({ searchParams }: { searchParams: Prom
       date: today(),
       dueDate: "",
       supplierId: po.supplierId,
+      payableAccountId: payableAccounts[0]?.value ?? null,
       supplierInvoiceNo: "",
       purchaseOrderId: po.id,
       goodsReceiptId: null,
@@ -75,6 +78,7 @@ export default async function NewBillPage({ searchParams }: { searchParams: Prom
       date: today(),
       dueDate: "",
       supplierId: supplier?.value ?? null,
+      payableAccountId: payableAccounts[0]?.value ?? null,
       supplierInvoiceNo: "",
       purchaseOrderId: null,
       goodsReceiptId: null,
@@ -116,6 +120,7 @@ export default async function NewBillPage({ searchParams }: { searchParams: Prom
         warehouses={lookups.warehouses}
         products={lookups.products}
         accounts={accounts}
+        payableAccounts={payableAccounts}
         receipts={receipts}
         canPost={can(user, "purchasing.post")}
       />

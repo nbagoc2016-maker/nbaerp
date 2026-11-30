@@ -1,6 +1,7 @@
 import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { createdAt, day, id, money, qty, updatedAt } from "./_helpers";
 import { users } from "./core";
+import { accounts } from "./accounting";
 import { products, suppliers, warehouses } from "./masters";
 
 const lineColumns = () => ({
@@ -115,6 +116,7 @@ export const supplierBills = pgTable(
     supplierId: text("supplier_id")
       .notNull()
       .references(() => suppliers.id),
+    payableAccountId: text("payable_account_id").references(() => accounts.id, { onDelete: "set null" }),
     purchaseOrderId: text("purchase_order_id"),
     goodsReceiptId: text("goods_receipt_id"),
     warehouseId: text("warehouse_id").references(() => warehouses.id),

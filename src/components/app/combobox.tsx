@@ -13,6 +13,7 @@ export interface ComboOption {
   hint?: string; // shown muted on the right (code, balance, stock…)
   keywords?: string;
   disabled?: boolean;
+  subtype?: string | null;
 }
 
 /** Searchable select for long lists (products, customers, accounts…). */

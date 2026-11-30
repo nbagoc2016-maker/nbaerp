@@ -35,6 +35,7 @@ export interface BillFormValue {
   /** Empty = follow the supplier's payment terms */
   dueDate: string;
   supplierId: string | null;
+  payableAccountId: string | null;
   supplierInvoiceNo: string;
   purchaseOrderId: string | null;
   goodsReceiptId: string | null;
@@ -55,6 +56,7 @@ export function BillForm({
   warehouses,
   products,
   accounts,
+  payableAccounts,
   receipts,
   canPost,
 }: {
@@ -63,6 +65,7 @@ export function BillForm({
   warehouses: ComboOption[];
   products: ProductWithFlags[];
   accounts: ComboOption[];
+  payableAccounts: ComboOption[];
   receipts: (ComboOption & { supplierId: string })[];
   canPost: boolean;
 }) {
@@ -95,6 +98,7 @@ export function BillForm({
     date: v.date,
     dueDate,
     supplierId: v.supplierId ?? "",
+    payableAccountId: v.payableAccountId,
     supplierInvoiceNo: v.supplierInvoiceNo,
     purchaseOrderId: v.purchaseOrderId,
     goodsReceiptId: v.goodsReceiptId,
@@ -162,6 +166,9 @@ export function BillForm({
           )}
           <Field label="Supplier" error={fieldErrors.supplierId} required className="sm:col-span-2">
             <Combobox options={suppliers} value={v.supplierId} onChange={(id) => set("supplierId", id)} placeholder="Choose supplier…" disabled={linked} />
+          </Field>
+          <Field label="Payable account" error={fieldErrors.payableAccountId} required>
+            <Combobox options={payableAccounts} value={v.payableAccountId} onChange={(id) => set("payableAccountId", id)} placeholder="Choose payable account…" />
           </Field>
           <Field label="Supplier invoice no" htmlFor="inv" hint="As printed on their bill">
             <Input id="inv" value={v.supplierInvoiceNo} onChange={(e) => set("supplierInvoiceNo", e.target.value)} />
