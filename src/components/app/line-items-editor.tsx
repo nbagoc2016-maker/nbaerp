@@ -187,7 +187,7 @@ export function LineItemsEditor({
                       type="number"
                       inputMode="decimal"
                       min={0}
-                      step="0.01"
+                      step="0.00001"
                       value={line.price || ""}
                       readOnly={readOnlyPrices}
                       onChange={(e) => update(line.key, { price: num(e.target.value) })}
