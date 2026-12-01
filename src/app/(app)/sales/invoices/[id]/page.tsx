@@ -20,7 +20,7 @@ async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const data = await getInvoice(id);
   if (!data) notFound();
   const company = await getCompany();
-  const { invoice: inv, lines, customer, warehouse, payments, returns, order, journal } = data;
+  const { invoice: inv, lines, customer, warehouse, payments, returns, order, journal, productname } = data;
   const balance = inv.status === "posted" ? round2(inv.total - inv.amountPaid) : 0;
   const overdue = inv.status === "posted" && inv.paymentStatus !== "paid" && !!inv.dueDate && inv.dueDate < today();
   const showCost = can(user, "inventory.cost");
@@ -83,9 +83,9 @@ async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
               ? [customer.code, [customer.address, customer.city].filter(Boolean).join(", "), customer.phone, customer.taxNumber ? `NTN ${customer.taxNumber}` : null]
               : [inv.customerPhone],
           }}
-          lines={lines.map((l) => {
+          lines={lines.map((l, index) => {
             const d = displayLine(l);
-            return { description: l.description, sku: l.sku, qty: l.qty, unit: l.unit, price: l.unitPrice, discountAmount: d.discountAmount, taxAmount: d.taxAmount, lineTotal: d.lineTotal };
+            return { description: productname[index] ?? "", sku: l.description, qty: l.qty, unit: l.unit, price: l.unitPrice, discountAmount: d.discountAmount, taxAmount: d.taxAmount, lineTotal: d.lineTotal };
           })}
           totals={totals}
           notes={inv.notes}
@@ -123,20 +123,20 @@ async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
                   { label: "Balance due", value: <Money value={balance} className={balance > 0 ? "text-destructive" : "text-success"} /> },
                   ...(showCost && inv.status === "posted"
                     ? [
-                        { label: "Cost of goods", value: <Money value={inv.costTotal} /> },
-                        {
-                          label: "Gross profit",
-                          value: (() => {
-                            const net = inv.total - inv.taxTotal - inv.shippingCharges;
-                            const gp = round2(net - inv.costTotal);
-                            return (
-                              <span>
-                                <Money value={gp} signed /> <span className="text-xs text-muted-foreground">({net > 0 ? ((gp / net) * 100).toFixed(1) : "0"}%)</span>
-                              </span>
-                            );
-                          })(),
-                        },
-                      ]
+                      { label: "Cost of goods", value: <Money value={inv.costTotal} /> },
+                      {
+                        label: "Gross profit",
+                        value: (() => {
+                          const net = inv.total - inv.taxTotal - inv.shippingCharges;
+                          const gp = round2(net - inv.costTotal);
+                          return (
+                            <span>
+                              <Money value={gp} signed /> <span className="text-xs text-muted-foreground">({net > 0 ? ((gp / net) * 100).toFixed(1) : "0"}%)</span>
+                            </span>
+                          );
+                        })(),
+                      },
+                    ]
                     : []),
                   ...(journal ? [{ label: "Journal entry", value: `${journal.number}${journal.status === "void" ? " (void)" : ""}` }] : []),
                 ]}

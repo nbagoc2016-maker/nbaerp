@@ -138,7 +138,7 @@ export async function getInvoice(id: string) {
   const [inv] = await db.select().from(s.salesInvoices).where(eq(s.salesInvoices.id, id));
   if (!inv) return null;
   const lines = await db
-    .select({ line: s.salesInvoiceLines, sku: s.products.sku, unit: s.units.code, allowFraction: s.units.allowFraction, type: s.products.type })
+    .select({ line: s.salesInvoiceLines, sku: s.products.sku, unit: s.units.code, allowFraction: s.units.allowFraction, type: s.products.type, productname: s.products.name })
     .from(s.salesInvoiceLines)
     .leftJoin(s.products, eq(s.products.id, s.salesInvoiceLines.productId))
     .leftJoin(s.units, eq(s.units.id, s.products.unitId))
@@ -170,6 +170,7 @@ export async function getInvoice(id: string) {
   const journal = inv.journalEntryId
     ? (await db.select({ id: s.journalEntries.id, number: s.journalEntries.number, status: s.journalEntries.status }).from(s.journalEntries).where(eq(s.journalEntries.id, inv.journalEntryId)))[0] ?? null
     : null;
+  const productname = lines.map((r) => r.productname);
   return {
     invoice: inv,
     lines: lines.map((r) => ({ ...r.line, sku: r.sku, unit: r.unit, allowFraction: r.allowFraction ?? true, type: r.type })),
@@ -179,6 +180,7 @@ export async function getInvoice(id: string) {
     returns,
     order,
     journal,
+    productname,
     returnable: lines.some((r) => round3(r.line.qty - r.line.returnedQty) > 0),
   };
 }
