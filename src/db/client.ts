@@ -19,11 +19,13 @@ export const defaultDataDir = () => process.env.PGLITE_DIR ?? path.join(process.
  * - Otherwise: the embedded PGlite database in .data/pglite (local development, scripts, tests).
  */
 export function createDb(dataDir?: string, pgSchema?: string): { db: DB; client: { close(): Promise<void> } } {
-  const url = dataDir ? undefined : process.env.DATABASE_URL;
-  console.log({ url, dataDir, pgSchema });
+  const url = dataDir ? undefined : (process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL);
   if (url) {
     const client = postgres(url, {
       prepare: false,
+      max: 2,
+      connect_timeout: 10,
+      idle_timeout: 20,
       ...(pgSchema ? { connection: { search_path: `"${pgSchema}", public` } } : {}),
     });
     const db = drizzlePostgres(client, { schema }) as unknown as DB;
