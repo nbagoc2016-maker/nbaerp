@@ -56,6 +56,7 @@ export async function saveEmployee(db: DbOrTx, actor: Actor | null, raw: Employe
     designation: input.designation,
     joinDate: input.joinDate,
     leaveDate: input.leaveDate,
+    workingHours: input.workingHours,
     status: input.status,
     basicSalary: round2(input.basicSalary),
     allowances: round2(input.allowances),

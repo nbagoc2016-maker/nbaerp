@@ -27,6 +27,7 @@ export const employeeSchema = z.object({
   designation: zOptText,
   joinDate: zDay,
   leaveDate: zDay.optional().nullable().or(z.literal("")).transform((v) => (v ? v : null)),
+  workingHours: z.coerce.number().min(0).max(24).default(8),
   status: z.enum(EMPLOYEE_STATUSES).default("active"),
   basicSalary: zMoney.default(0),
   allowances: zMoney.default(0),

@@ -24,6 +24,7 @@ export const employees = pgTable(
     designation: text("designation"),
     joinDate: day("join_date").notNull(),
     leaveDate: day("leave_date"),
+    workingHours: qty("working_hours").notNull().default(8),
     status: text("status", { enum: ["active", "on_leave", "resigned", "terminated"] })
       .notNull()
       .default("active"),

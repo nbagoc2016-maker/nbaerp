@@ -73,6 +73,7 @@ export interface SlipCalc extends SlipEdits {
 /** Gross and net from the stored components (used after grid edits). */
 export function slipTotals(s: Pick<SlipCalc, "basic" | "allowances" | "overtime" | "commission" | "bonus" | "absenceDeduction" | "advanceDeduction" | "otherDeduction">) {
   const earnings = round2(s.basic + s.allowances + s.overtime + s.commission + s.bonus);
+  console.log(s.overtime)
   const gross = round2(earnings - s.absenceDeduction);
   const net = round2(gross - s.advanceDeduction - s.otherDeduction);
   return { earnings, gross, net };
@@ -87,8 +88,8 @@ export function slipTotals(s: Pick<SlipCalc, "basic" | "allowances" | "overtime"
  */
 export function calculateSlip(input: {
   period: string;
-  employee: Pick<Employee, "basicSalary" | "allowances" | "joinDate" | "leaveDate">;
-  attendance: { date: string; status: string }[];
+  employee: Pick<Employee, "basicSalary" | "allowances" | "joinDate" | "leaveDate"> & { workingHours?: number | null };
+  attendance: { date: string; status: string; overtimeHours?: number | null }[];
   unpaidLeaveDays: Set<string>;
   advances: Pick<Advance, "installmentAmount" | "balance">[];
   edits?: Partial<SlipEdits>;
@@ -96,7 +97,19 @@ export function calculateSlip(input: {
   const { employee: e } = input;
   const days = workingDaysBetween(periodStart(input.period), periodEnd(input.period));
   const workingDays = days.length;
-  const employed = (d: string) => d >= e.joinDate && (!e.leaveDate || d <= e.leaveDate);
+  const toYMD = (val: string | Date | null | undefined): string => {
+    if (!val) return "";
+    if (val instanceof Date) return val.toISOString().slice(0, 10);
+    return String(val).slice(0, 10);
+  };
+
+  const employed = (d: string | Date) => {
+    const day = toYMD(d);
+    const join = toYMD(e.joinDate);
+    const leave = toYMD(e.leaveDate);
+
+    return Boolean(day && join && day >= join && (!leave || day <= leave));
+  };
 
   let absent = days.filter((d) => !employed(d)).length;
   for (const a of input.attendance) {
@@ -108,10 +121,24 @@ export function calculateSlip(input: {
   const absentDays = Math.min(workingDays, absent);
   const basic = round2(e.basicSalary);
   const allowances = round2(e.allowances);
-  const absenceDeduction = workingDays ? round2(((basic + allowances) / workingDays) * absentDays) : 0;
+  const absenceDeduction = workingDays ? round2(((basic) / workingDays) * absentDays) : 0;
+
+  const hoursPerDay = e.workingHours && e.workingHours > 0 ? e.workingHours : 8;
+  const perHourPay = workingDays ? basic / workingDays / hoursPerDay : 0;
+  const totalOvertimeHours = input.attendance.reduce(
+    (sum, a) =>
+      sum +
+      (toYMD(a.date).slice(0, 7) === input.period && employed(a.date)
+        ? Number(a.overtimeHours ?? 0)
+        : 0),
+    0
+  );
+  const calculatedOvertime = round2(perHourPay * totalOvertimeHours);
+
+  //console.log("over time : ", e.basicSalary, calculatedOvertime, perHourPay, totalOvertimeHours);
 
   const edits: SlipEdits = {
-    overtime: round2(input.edits?.overtime ?? 0),
+    overtime: input.edits?.overtime !== undefined && input.edits.overtime > 0 ? round2(input.edits.overtime) : calculatedOvertime,
     commission: round2(input.edits?.commission ?? 0),
     bonus: round2(input.edits?.bonus ?? 0),
     otherDeduction: round2(input.edits?.otherDeduction ?? 0),
@@ -158,31 +185,31 @@ async function loadInputs(db: DbOrTx, period: string, employeeIds: string[]) {
   const end = periodEnd(period);
   const att = employeeIds.length
     ? await db
-        .select({ employeeId: attendance.employeeId, date: attendance.date, status: attendance.status })
-        .from(attendance)
-        .where(and(inArray(attendance.employeeId, employeeIds), gte(attendance.date, start), lte(attendance.date, end)))
+      .select({ employeeId: attendance.employeeId, date: attendance.date, status: attendance.status, overtimeHours: attendance.overtimeHours })
+      .from(attendance)
+      .where(and(inArray(attendance.employeeId, employeeIds), gte(attendance.date, start), lte(attendance.date, end)))
     : [];
   const unpaid = employeeIds.length
     ? await db
-        .select({ employeeId: leaveRequests.employeeId, fromDate: leaveRequests.fromDate, toDate: leaveRequests.toDate })
-        .from(leaveRequests)
-        .innerJoin(leaveTypes, eq(leaveTypes.id, leaveRequests.leaveTypeId))
-        .where(
-          and(
-            inArray(leaveRequests.employeeId, employeeIds),
-            eq(leaveRequests.status, "approved"),
-            eq(leaveTypes.isPaid, false),
-            lte(leaveRequests.fromDate, end),
-            gte(leaveRequests.toDate, start)
-          )
+      .select({ employeeId: leaveRequests.employeeId, fromDate: leaveRequests.fromDate, toDate: leaveRequests.toDate })
+      .from(leaveRequests)
+      .innerJoin(leaveTypes, eq(leaveTypes.id, leaveRequests.leaveTypeId))
+      .where(
+        and(
+          inArray(leaveRequests.employeeId, employeeIds),
+          eq(leaveRequests.status, "approved"),
+          eq(leaveTypes.isPaid, false),
+          lte(leaveRequests.fromDate, end),
+          gte(leaveRequests.toDate, start)
         )
+      )
     : [];
   const advs = employeeIds.length
     ? await db
-        .select()
-        .from(employeeAdvances)
-        .where(and(inArray(employeeAdvances.employeeId, employeeIds), eq(employeeAdvances.status, "open"), lte(employeeAdvances.date, end)))
-        .orderBy(asc(employeeAdvances.date), asc(employeeAdvances.number))
+      .select()
+      .from(employeeAdvances)
+      .where(and(inArray(employeeAdvances.employeeId, employeeIds), eq(employeeAdvances.status, "open"), lte(employeeAdvances.date, end)))
+      .orderBy(asc(employeeAdvances.date), asc(employeeAdvances.number))
     : [];
 
   const days = new Set(monthDays(period));

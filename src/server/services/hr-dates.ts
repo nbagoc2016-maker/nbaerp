@@ -11,7 +11,7 @@ export function daysBetween(from: string, to: string): string[] {
 }
 
 /** Days in the range that are working days (Sundays off). */
-export const workingDaysBetween = (from: string, to: string) => daysBetween(from, to).filter((d) => !isSunday(d));
+export const workingDaysBetween = (from: string, to: string) => daysBetween(from, to);
 
 export const periodStart = (period: string) => `${period}-01`;
 export const periodEnd = (period: string) => endOfMonth(`${period}-01`);

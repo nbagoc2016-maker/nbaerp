@@ -15,6 +15,7 @@ export interface EmployeeFormValues {
   designation: string;
   joinDate: string;
   leaveDate: string;
+  workingHours: string;
   status: "active" | "on_leave" | "resigned" | "terminated";
   basicSalary: string;
   allowances: string;
@@ -36,6 +37,7 @@ export const emptyEmployee = (): EmployeeFormValues => ({
   designation: "",
   joinDate: today(),
   leaveDate: "",
+  workingHours: "8",
   status: "active",
   basicSalary: "",
   allowances: "",
@@ -51,6 +53,7 @@ type EmployeeRecord = {
   name: string;
   status: EmployeeFormValues["status"];
   joinDate: string;
+  workingHours?: number;
   basicSalary: number;
   allowances: number;
   commissionPct: number;
@@ -72,6 +75,7 @@ export function toEmployeeFormValues(e: EmployeeRecord): EmployeeFormValues {
     designation: s(e.designation),
     joinDate: e.joinDate,
     leaveDate: s(e.leaveDate),
+    workingHours: String(e.workingHours ?? 8),
     status: e.status,
     basicSalary: String(e.basicSalary || ""),
     allowances: String(e.allowances || ""),

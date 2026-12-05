@@ -139,10 +139,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
+
   .tabular {
     font-variant-numeric: tabular-nums;
   }
@@ -150,19 +152,76 @@
 
 @utility scrollbar-none {
   scrollbar-width: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
 }
 
 @media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
   .no-print,
   [data-slot="sidebar"],
   [data-slot="sidebar-gap"],
   [data-slot="sidebar-container"] {
     display: none !important;
   }
+
   body {
-    background: white;
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Expand scroll containers so wide tables aren't clipped */
+  main,
+  [data-slot="sidebar-inset"],
+  .overflow-x-auto,
+  .overflow-auto {
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Make the table fit 1 page wide and repeat headers on page 2+ */
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 10px !important;
+    border-collapse: collapse !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Fix sticky left column overlapping in print */
+  th,
+  td {
+    position: static !important;
+    padding: 4px 5px !important;
+    background: transparent !important;
+    border-bottom: 1px solid #e5e7eb !important;
+  }
+
+  /* Style inputs as plain numbers */
+  table input {
+    border: none !important;
+    background: transparent !important;
+    width: 50px !important;
+    height: auto !important;
+    padding: 0 !important;
+    font-size: 10px !important;
+    color: inherit !important;
   }
 }

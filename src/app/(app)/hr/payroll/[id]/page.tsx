@@ -40,14 +40,25 @@ async function PayrollRunPage({ params }: { params: Promise<{ id: string }> }) {
         backHref="/hr/payroll"
         badge={<StatusBadge status={run.status} />}
         actions={
-          run.status === "posted" && (
+          run.status === "posted" ? (
             <>
               <PrintButton label="Print sheet" />
-              {postedPayments.length === 0 && <VoidRunButton id={run.id} number={run.number} />}
-              <PayAllDialog runId={run.id} due={due} count={dueCount} accounts={accounts} defaultDate={run.date} />
+              {postedPayments.length === 0 && (
+                <VoidRunButton id={run.id} number={run.number} />
+              )}
+              <PayAllDialog
+                runId={run.id}
+                due={due}
+                count={dueCount}
+                accounts={accounts}
+                defaultDate={run.date}
+              />
             </>
-          )
+          ) : run.status === "draft" ? (
+            <PrintButton label="Print Sheet" />
+          ) : null
         }
+
       />
       <div className="no-print mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Employees" value={slips.length} icon={Users} />
@@ -73,7 +84,7 @@ async function PayrollRunPage({ params }: { params: Promise<{ id: string }> }) {
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="payroll-print-table w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     <th className="py-2 pr-3">Number</th>

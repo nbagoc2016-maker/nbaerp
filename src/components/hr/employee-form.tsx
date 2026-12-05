@@ -46,6 +46,7 @@ export function EmployeeForm({ initial, departments }: { initial?: EmployeeFormV
           designation: v.designation,
           joinDate: v.joinDate,
           leaveDate: v.leaveDate || null,
+          workingHours: v.workingHours || 8,
           status: v.status,
           basicSalary: v.basicSalary || 0,
           allowances: v.allowances || 0,
@@ -132,6 +133,9 @@ export function EmployeeForm({ initial, departments }: { initial?: EmployeeFormV
           </Field>
           <Field label="Leaving date" htmlFor="leaveDate" error={fieldErrors.leaveDate} hint="Leave blank while employed">
             <Input {...text("leaveDate")} type="date" />
+          </Field>
+          <Field label="Working hours / day" htmlFor="workingHours" error={fieldErrors.workingHours} hint="Standard daily shift hours (0–24)">
+            <Input {...text("workingHours")} type="number" min={0} max={24} step="0.5" inputMode="decimal" className="tabular text-right" />
           </Field>
         </CardContent>
       </Card>
