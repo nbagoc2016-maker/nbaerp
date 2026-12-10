@@ -11,7 +11,7 @@ import {
 } from "@/db/schema";
 import { round2, round3, today } from "@/lib/format";
 import { AppError } from "../errors";
-import { postJournal } from "./accounting";
+import { postJournal, voidJournal } from "./accounting";
 import type { Actor } from "./audit";
 import { logAudit } from "./audit";
 import { ACC } from "./chart-of-accounts";
@@ -404,4 +404,76 @@ export async function completeWorkOrder(db: DbOrTx, actor: Actor | null, input: 
   });
 
   return { id: wo.id, number: wo.number, totalCost, unitCost };
+}
+
+/**
+ * Voids a completed work order:
+ * 1. Reverses finished goods receipt and raw material consumptions in stock.
+ * 2. Voids the linked manufacturing journal entry.
+ * 3. Marks the work order as cancelled.
+ */
+export async function voidWorkOrder(db: DbOrTx, actor: Actor | null, id: string, reason?: string | null) {
+  const [wo] = await db.select().from(workOrders).where(eq(workOrders.id, id));
+  if (!wo) throw new AppError("Work order not found");
+  if (wo.status !== "completed") {
+    throw new AppError(`Only completed work orders can be voided (current status: ${wo.status})`);
+  }
+
+  const voidDate = today();
+  const lines = await db.select().from(workOrderLines).where(eq(workOrderLines.workOrderId, wo.id)).orderBy(asc(workOrderLines.lineNo));
+
+  // 1. Remove produced finished goods from stock
+  if (wo.producedQty > 0) {
+    await moveStock(db, actor, {
+      date: voidDate,
+      productId: wo.productId,
+      warehouseId: wo.warehouseId,
+      qty: -wo.producedQty,
+      sourceType: "production_receipt",
+      sourceId: wo.id,
+      sourceNumber: wo.number,
+      notes: `Void Work Order ${wo.number} finished goods reversal`,
+    });
+  }
+
+  // 2. Return consumed raw materials to stock
+  for (const line of lines) {
+    if (line.actualQty > 0) {
+      await moveStock(db, actor, {
+        date: voidDate,
+        productId: line.productId,
+        warehouseId: wo.warehouseId,
+        qty: line.actualQty,
+        unitCost: line.unitCost,
+        sourceType: "production_issue",
+        sourceId: wo.id,
+        sourceNumber: wo.number,
+        notes: `Void Work Order ${wo.number} material return`,
+      });
+    }
+  }
+
+  // 3. Void linked GL journal entry
+  if (wo.journalEntryId) {
+    await voidJournal(db, actor, wo.journalEntryId, reason ?? `Voided work order ${wo.number}`);
+  }
+
+  // 4. Mark work order cancelled
+  await db
+    .update(workOrders)
+    .set({
+      status: "cancelled",
+      journalEntryId: null,
+      notes: `${wo.notes ? wo.notes + "\n" : ""}[Voided]: ${reason || "Voided by user"}`,
+    })
+    .where(eq(workOrders.id, wo.id));
+
+  await logAudit(db, actor, {
+    action: "void",
+    entity: "work_order",
+    entityId: wo.id,
+    summary: `Voided completed work order ${wo.number}`,
+  });
+
+  return { id: wo.id, number: wo.number };
 }

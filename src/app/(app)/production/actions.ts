@@ -9,6 +9,7 @@ import {
   saveBom,
   saveMachineType,
   saveWorkOrder,
+  voidWorkOrder,
 } from "@/server/services/production";
 
 const zBomLine = z.object({
@@ -74,6 +75,15 @@ export const cancelWorkOrderAction = action(
     revalidate: ["/production", "/production/orders"],
   },
   async (input, { tx, actor }) => cancelWorkOrder(tx, actor, input.id, input.reason)
+);
+
+export const voidWorkOrderAction = action(
+  {
+    permission: "production.cancel",
+    schema: z.object({ id: z.string().min(1), reason: z.string().trim().optional() }),
+    revalidate: ["/production", "/production/orders", "/inventory", "/accounting"],
+  },
+  async (input, { tx, actor }) => voidWorkOrder(tx, actor, input.id, input.reason)
 );
 
 const zCompleteWorkOrder = z.object({

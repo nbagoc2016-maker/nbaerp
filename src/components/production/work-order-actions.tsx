@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { cancelWorkOrderAction, completeWorkOrderAction, confirmWorkOrderAction } from "@/app/(app)/production/actions";
+import { cancelWorkOrderAction, completeWorkOrderAction, confirmWorkOrderAction, voidWorkOrderAction } from "@/app/(app)/production/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -188,6 +188,21 @@ export function WorkOrderActionsBar({
     }
   };
 
+  const handleVoid = async () => {
+    if (!confirm(`Void completed work order ${order.number}? This will reverse stock movements and void the journal entry.`)) return;
+    setLoading(true);
+    try {
+      const res = await voidWorkOrderAction({ id: order.id });
+      if (!res.ok) toast.error(res.error ?? "Failed to void");
+      else {
+        toast.success(`Work order ${order.number} voided`);
+        router.refresh();
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex items-center gap-2">
       {order.status === "draft" && canManage && (
@@ -201,6 +216,11 @@ export function WorkOrderActionsBar({
       {order.status !== "completed" && order.status !== "cancelled" && canManage && (
         <Button variant="ghost" size="sm" onClick={handleCancel} disabled={loading} className="text-destructive">
           Cancel Order
+        </Button>
+      )}
+      {order.status === "completed" && canManage && (
+        <Button variant="destructive" size="sm" onClick={handleVoid} disabled={loading}>
+          Void Order
         </Button>
       )}
     </div>
