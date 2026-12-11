@@ -274,3 +274,33 @@ export async function listbomandlines() {
 
   return { boms: bomsWithLines };
 }
+
+export async function machineDailyProductionGrid(month: string) {
+  const start = `${month}-01`;
+  const [y, m] = month.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const end = `${month}-${String(daysInMonth).padStart(2, "0")}`;
+
+  const machines = await listMachineTypes();
+
+  const dailyRows = await db
+    .select({
+      machineTypeId: workOrders.machineTypeId,
+      day: sql<string>`coalesce(${workOrders.completedAt}, ${workOrders.date})`,
+      producedQty: sum(workOrders.producedQty),
+      workOrderCount: count(workOrders.id),
+      totalCost: sum(workOrders.totalCost),
+    })
+    .from(workOrders)
+    .where(
+      and(
+        eq(workOrders.status, "completed"),
+        sql`coalesce(${workOrders.completedAt}, ${workOrders.date}) >= ${start}`,
+        sql`coalesce(${workOrders.completedAt}, ${workOrders.date}) <= ${end}`,
+        sql`${workOrders.machineTypeId} is not null`
+      )
+    )
+    .groupBy(workOrders.machineTypeId, sql`coalesce(${workOrders.completedAt}, ${workOrders.date})`);
+
+  return { machines, dailyRows, daysInMonth, month };
+}

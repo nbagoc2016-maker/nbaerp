@@ -128,6 +128,8 @@ export function WorkOrderForm({ initial, products, warehouses, bomsAndLines, mac
         return { ...l, plannedQty, actualQty: plannedQty };
       })
     );
+    setOverheadCost(String(Number(overheadCost) * factor));
+    setLaborCost(String(Number(laborCost) * factor));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -221,7 +223,7 @@ export function WorkOrderForm({ initial, products, warehouses, bomsAndLines, mac
             <Label>Target Output Quantity</Label>
             <Input
               type="number"
-              step="any"  
+              step="any"
               min="0.001"
               value={targetQty}
               onChange={(e) => handleTargetQtyChange(e.target.value)}
