@@ -304,3 +304,35 @@ export async function machineDailyProductionGrid(month: string) {
 
   return { machines, dailyRows, daysInMonth, month };
 }
+
+export async function machineMonthlyWorkOrderBars(month: string) {
+  const start = `${month}-01`;
+  const [y, m] = month.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const end = `${month}-${String(daysInMonth).padStart(2, "0")}`;
+
+  return db
+    .select({
+      id: workOrders.id,
+      number: workOrders.number,
+      status: workOrders.status,
+      startDate: workOrders.date,
+      endDate: sql<string>`coalesce(${workOrders.completedAt}, ${workOrders.dueDate}, ${workOrders.date})`,
+      targetQty: workOrders.targetQty,
+      producedQty: workOrders.producedQty,
+      machineName: machineTypes.name,
+      machineCode: machineTypes.code,
+      productName: products.name,
+    })
+    .from(workOrders)
+    .leftJoin(machineTypes, eq(machineTypes.id, workOrders.machineTypeId))
+    .innerJoin(products, eq(products.id, workOrders.productId))
+    .where(
+      and(
+        sql`${workOrders.status} <> 'cancelled'`,
+        sql`${workOrders.date} <= ${end}`,
+        sql`coalesce(${workOrders.completedAt}, ${workOrders.dueDate}, ${workOrders.date}) >= ${start}`
+      )
+    )
+    .orderBy(asc(workOrders.date), asc(workOrders.number));
+}
