@@ -146,7 +146,7 @@ export function CustomerForm({ initial, openingLocked }: { initial?: CustomerFor
             <Input id="terms" type="number" min={0} step={1} value={v.paymentTermsDays} onChange={(e) => set("paymentTermsDays", Number(e.target.value) || 0)} className="tabular" />
           </Field>
           <Field label="Credit limit" htmlFor="creditLimit" error={fieldErrors.creditLimit} hint="0 = no limit">
-            <Input id="creditLimit" type="number" min={0} step="0.01" value={v.creditLimit || ""} onChange={(e) => set("creditLimit", Number(e.target.value) || 0)} className="tabular" />
+            <Input id="creditLimit" type="number" step="0.001" value={v.creditLimit || "0"} onChange={(e) => set("creditLimit", Number(e.target.value) || 0)} className="tabular" />
           </Field>
           <Field
             label="Opening balance owed"
