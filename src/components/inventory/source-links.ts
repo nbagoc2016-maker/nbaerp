@@ -13,6 +13,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   stock_count: "Stock count",
   production_issue: "Production Issue",
   production_receipt: "Production Receipt",
+  production_void: "Void (Production)",
 };
 
 /**
@@ -40,6 +41,7 @@ export function sourceHref(kind: string, sourceId: string | null | undefined): s
       return `/inventory/transfers/${sourceId}`;
     case "production_issue":
     case "production_receipt":
+    case "production_void":
       return `/production/orders/${sourceId}`;
     case "adjustment":
       return `/inventory/adjustments/${sourceId}`;

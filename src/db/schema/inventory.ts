@@ -58,6 +58,7 @@ export const STOCK_SOURCES = [
   "stock_count",
   "production_issue",
   "production_receipt",
+  "production_void",
 ] as const;
 
 // Immutable stock ledger. qty is signed: + in, - out.
