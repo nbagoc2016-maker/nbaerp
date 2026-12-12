@@ -157,7 +157,7 @@ export function CustomerForm({ initial, openingLocked }: { initial?: CustomerFor
             <Input
               id="openingBalance"
               type="number"
-              step="0.001"
+              step="any"
               value={v.openingBalance || "0"}
               disabled={openingLocked}
               onChange={(e) => set("openingBalance", Number(e.target.value) || 0)}
