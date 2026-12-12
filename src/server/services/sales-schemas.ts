@@ -34,7 +34,7 @@ export const zCustomer = z.object({
   cnic: zOptText,
   paymentTermsDays: z.coerce.number().int("Whole days only").min(0, "Can't be negative").default(0),
   creditLimit: zMoney.default(0),
-  openingBalance: zMoney.default(0),
+  openingBalance: z.coerce.number().finite().default(0),
   openingDate: zOptDay,
   notes: zOptText,
   isActive: z.boolean().default(true),
